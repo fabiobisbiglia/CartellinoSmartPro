@@ -1,12 +1,17 @@
 /* CartellinoSmart Pro 3.2.8 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
 'use strict';
 
-const CACHE_NAME = 'cartellinosmartpro-3.2.8';
+const CACHE_NAME = 'cartellinosmartpro-3.2.8-qr-mobile-scanner-test';
 const APP_SHELL = [
   './',
   './index.html',
   './anagrafica.js',
   './commesse.js',
+  './qrcode-generator.js',
+  './scanner.html',
+  './scanner.css',
+  './scanner.js',
+  './jsQR.js',
   './xlsx.full.min.js',
   './manifest.webmanifest',
   './pwa-install.css',

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e20600">
+  <meta name="description" content="Scansiona e raccogli localmente i cartellini QR di CartellinoSmart Pro.">
+  <title>Scanner QR · CartellinoSmart Pro</title>
+  <link rel="icon" href="./icons/cartellinosmart-192-v3.2.1.png">
+  <link rel="stylesheet" href="./scanner.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('cartellinosmartpro-theme') === 'dark' ? 'dark' : 'light';
+    } catch (_) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="Torna a CartellinoSmart Pro">
+      <span class="brand-mark" aria-hidden="true">CS</span>
+      <span class="brand-name">CartellinoSmart <small>PRO · QR MOBILE</small></span>
+    </a>
+    <div class="top-actions">
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Attiva tema scuro">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.3 8.3 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
+        <span>Tema</span>
+      </button>
+      <a class="back-link" href="./index.html">Torna all’app</a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">PROFILO QR MOBILE</p>
+      <h1 id="page-title">Scansiona i cartellini</h1>
+      <p>Inquadra un QR per aggiungere codice materiale, commessa e ubicazione alla raccolta di questo dispositivo.</p>
+    </section>
+
+    <section class="surface scanner-card" aria-labelledby="camera-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LETTURA</p>
+          <h2 id="camera-title">Fotocamera</h2>
+        </div>
+        <span class="camera-badge" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </span>
+      </div>
+
+      <div id="camera-status" class="status" role="status" aria-live="polite">Premi “Attiva fotocamera” e consenti l’accesso quando lo chiede il browser.</div>
+      <div id="video-frame" class="video-frame" hidden>
+        <video id="camera-video" playsinline muted aria-label="Anteprima fotocamera"></video>
+        <div class="scan-guide" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="camera-actions">
+        <button id="camera-start" class="button primary" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Attiva fotocamera
+        </button>
+        <button id="camera-stop" class="button tonal" type="button" disabled>Ferma</button>
+      </div>
+      <p class="privacy-note">Il video viene elaborato nel browser e non viene caricato. Se apri la pagina da un sito web, la fotocamera richiede HTTPS e il consenso del browser.</p>
+
+      <details class="manual-entry">
+        <summary>Prova o inserisci il contenuto del QR manualmente</summary>
+        <label for="manual-payload">Testo letto dal QR</label>
+        <textarea id="manual-payload" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CS1|M=...|C=...|U=..."></textarea>
+        <button id="manual-add" class="button tonal" type="button">Aggiungi alla raccolta</button>
+      </details>
+    </section>
+
+    <section id="last-scan" class="surface last-scan" aria-labelledby="last-title" hidden>
+      <div class="section-heading compact">
+        <div>
+          <p class="eyebrow">AGGIUNTO</p>
+          <h2 id="last-title">Cartellino acquisito</h2>
+        </div>
+        <span class="success-mark" aria-hidden="true">✓</span>
+      </div>
+      <div id="last-scan-data" class="last-scan-data"></div>
+      <button id="scan-next" class="button primary" type="button">Scansiona il prossimo</button>
+    </section>
+
+    <section class="surface collection-card" aria-labelledby="collection-title">
+      <div class="section-heading collection-heading">
+        <div>
+          <p class="eyebrow">SALVATA SOLO QUI</p>
+          <h2 id="collection-title">Raccolta</h2>
+          <p id="collection-count" class="collection-count">0 cartellini</p>
+        </div>
+        <div class="collection-actions">
+          <button id="copy-export" class="button tonal small-button" type="button" disabled>Copia JSON</button>
+          <button id="download-export" class="button outlined small-button" type="button" disabled>Esporta</button>
+        </div>
+      </div>
+      <div id="collection-list" class="collection-list" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state">
+        <span class="empty-icon" aria-hidden="true">
+          <svg class="icon large-icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/></svg>
+        </span>
+        <strong>Nessun cartellino ancora</strong>
+        <span>Avvia la fotocamera per iniziare la raccolta.</span>
+      </div>
+      <button id="clear-collection" class="text-button danger-text" type="button" disabled>Svuota raccolta</button>
+    </section>
+
+    <p class="page-footnote">I dati restano nella memoria locale del browser. L’invio o la sincronizzazione al PC non sono attivi in questa versione.</p>
+  </main>
+
+  <canvas id="scan-canvas" hidden></canvas>
+  <script src="./jsQR.js"></script>
+  <script src="./scanner.js"></script>
+</body>
+</html>
