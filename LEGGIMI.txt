@@ -1,0 +1,98 @@
+CARTELLINOSMART - VERSIONE 3.1.4
+PROFILI CLASSIC/MAXI, FONT CONSOLA MONO INCORPORATO, PWA OFFLINE
+
+PALETTE MATERIAL 3 — VERSIONE 3.0.0
+L’interfaccia a schermo usa ruoli colore Material 3 nominati (primary/on-primary, container, surface/surface-container, on-surface, outline e error), in schemi chiaro e scuro derivati dal colore sorgente Ferlog #E20600 con Material Color Utilities. Gli errori sono distinti dal colore principale del brand; per lo stato positivo sono definiti token applicativi dedicati. I valori sono inclusi in CSS: non viene caricata alcuna libreria o risorsa online a runtime. La stampa viene aggiornata solo nella disposizione CLASSIC: quattro cartellini contigui in un blocco 2 × 2 centrato. Le misure 84 × 120 mm, font, contenuti e auto-fit restano invariati; il layout MAXI non cambia.
+
+INTERFACCIA MATERIAL 3 (VERSIONE 3.0.0)
+La UI è stata rifinita con superfici tonali, card a contorno morbido, stati di focus ad alto contrasto e componenti responsive. La landing di scelta profilo distingue chiaramente CLASSIC come profilo principale e MAXI come formato grande. Gli stili Material 3 agiscono solo sull’interfaccia a schermo. La griglia CLASSIC ora è contigua e centrata; dimensioni dei cartellini, font, auto-fit e logica di compilazione restano invariati. Il layout di stampa MAXI è invariato.
+
+La versione 3.0.0 inaugura una nuova serie principale dopo la 2.7.4. In questa release cambiano le descrizioni dei profili CLASSIC e MAXI; la logica di compilazione e stampa resta invariata.
+
+INSTALLAZIONE COME APP — VERSIONE ONLINE
+La versione online su GitHub Pages può essere installata come app nei browser compatibili, ad esempio Edge e Chrome. Al primo avvio idoneo compare una proposta non obbligatoria con le opzioni “Installa” e “Continua nel browser”; se il browser non offre subito il pulsante nativo, la proposta indica dove trovare l’installazione nel menu. La scelta viene ricordata per quel browser. Dopo la prima visita online, i file dell’app vengono conservati localmente dal service worker e CartellinoSmart può riaprirsi anche senza connessione. L’installazione richiede la versione HTTPS del sito; il file HTML aperto direttamente dal disco non può essere installato come PWA.
+
+FORMATO DI STAMPA
+CLASSIC è il profilo predefinito: quattro cartellini 84 × 120 mm uniti in un blocco 2 × 2, centrato sul foglio A4. I lati si toccano e condividono una sola linea tratteggiata sulle giunzioni; il contorno tratteggiato indica il taglio. Per stampare scegliere A4, margini “Nessuno” e scala 100%; la nota anteprima indica il taglio.
+MAXI usa quattro quadranti A4 con un cartellino 95 × 138,5 mm centrato in ciascuno; scegliere A4 verticale, margini “Nessuno” e scala 100%.
+
+FONT E DIMENSIONI
+Tutti i testi stampati del cartellino (valori, intestazioni e lettere Q/K/E) usano Consola Mono nei pesi Book e Bold, incorporati direttamente in index.html. Il font non richiede installazione né connessione Internet.
+
+Codice materiale, descrizione, quantità, commessa e ubicazione restano maiuscoli e usano lo stesso Consola Mono. Il massimo è 18 pt in CLASSIC e 21 pt in MAXI; l’auto-fit riduce solo i valori che non entrano nel campo e le descrizioni vanno a capo.
+
+Le intestazioni “CODICE MATERIALE”, “DESCRIZIONE”, “QTA”, “COMMESSA”, “UBICAZIONE” e “STOCK” sono Regular (non grassetto) e allineate a sinistra; misurano 7,4 pt in CLASSIC e 8,5 pt in MAXI. I valori restano centrati.
+
+Q/K/E sono impostate a 36,5 pt in CLASSIC e 42 pt in MAXI; è in grassetto soltanto la lettera selezionata. Il peso Book (400) è usato per le intestazioni e le lettere stock non selezionate; Bold (700) per i valori e per la sola lettera stock selezionata. Non è distribuito alcun font secondario. La SIL Open Font License 1.1 e il FONTLOG sono incorporati nel codice HTML e inclusi anche come file separati.
+
+OPZIONE “FORZA STOCK E”
+Solo il profilo MAXI mostra il pulsante FORZA STOCK E, disattivato per impostazione predefinita e coordinato con cestino e bandierina; il profilo CLASSIC non include questo selettore. La forzatura vale solo sul cartellino stampato. Quando è attivo, sul solo cartellino di quella riga viene evidenziato lo stock E; il valore originale dell’anagrafica non viene modificato. L’etichetta “FORZA STOCK” è più compatta e la lettera E resta visibile anche su schermi stretti; il pulsante Stock E, cestino, bandierina e ciascun pulsante di spostamento sono alti 40 px; i due comandi di spostamento sono disposti affiancati.
+
+CAMPO CODICE MATERIALE
+Il codice inserito è limitato a 22 caratteri. Su desktop il campo è circa il 21% più stretto rispetto alla A4E17; su telefono si adatta alla larghezza disponibile. Gli altri campi mantengono le dimensioni precedenti.
+
+AVVIO
+Estrai il pacchetto e apri index.html dalla cartella estratta con Chrome o Edge aggiornato. Tieni tutti i file inclusi nella stessa cartella per mantenere l’uso offline.
+
+DIPENDENZE OFFLINE
+I soli file runtime esterni all’HTML sono anagrafica.js, commesse.js e xlsx.full.min.js (SheetJS Community Edition 0.18.5), tutti caricati localmente. Font Consola Mono, logo e favicon sono incorporati nell’HTML. Dopo aver estratto la cartella, l’app non richiede connessione Internet.
+
+ATTRIBUZIONE SHEETJS
+SheetJS Community Edition -- https://sheetjs.com/
+Copyright (C) 2012-present SheetJS LLC
+Licenza Apache 2.0. Il testo completo è in SheetJS-Apache-2.0.txt; l’intestazione originale del bundle è conservata.
+Sorgente del bundle incluso: https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js
+
+LICENZA E SORGENTE FONT
+La scheda DaFont identifica il font come “Di pubblico dominio / GPL / OFL”; nell’archivio scaricato sono inclusi la SIL Open Font License 1.1 e il FONTLOG. La OFL permette l’incorporamento e la redistribuzione insieme al software, purché siano conservati copyright e licenza e il font non sia venduto da solo. TTF incorporati senza modifiche; copyright: Wojciech Kalinowski (wmk69), 2022-2026.
+Fonte: https://www.dafont.com/it/consola-mono.font
+
+Non sono distribuiti font secondari: se il font incorporato non fosse disponibile, resta il fallback generico monospace del sistema.
+
+
+LETTERE STOCK Q/K/E
+Q, K ed E usano Consola Mono a 36,5 pt in CLASSIC e 42 pt in MAXI. Le lettere non selezionate sono Regular; soltanto quella selezionata (Q, K oppure E) è in Bold. Il glifo è rialzato otticamente di 1,3 mm; la X resta centrata nella cella ed è stata alleggerita. I pesi Consola Mono incorporati sono caricati prima della stampa.
+
+LOGO HITACHI
+Il logo Hitachi con lo slogan “Inspire the Next” è incorporato nell’HTML in formato SVG vettoriale. Fonte: Wikimedia Commons, File:Hitachi.svg (autore indicato: Hitachi, Ltd.; Commons lo contrassegna come logo marchio).
+https://commons.wikimedia.org/wiki/File:Hitachi.svg
+
+ALTEZZE CAMPI E FORMATI
+MAXI mantiene il cartellino 95 × 138,5 mm e le sei righe da 19, 32, 30, 19, 19 e 19 mm (codice, descrizione, logo, QTA/commessa, ubicazione, stock).
+CLASSIC usa quattro cartellini 84 × 120 mm uniti in una griglia 2 × 2 centrata sul foglio A4. Le righe proporzionali sono 16,5, 27,5, 26, 16,5, 16,5 e 16,5 mm; i lati centrali sono condivisi da un’unica linea tratteggiata, come il contorno esterno. L’auto-fit font è specifico per ciascun formato.
+
+
+PROFILI DI STAMPA
+Al primo avvio si sceglie CLASSIC (profilo predefinito) o MAXI; il pulsante CAMBIA PROFILO, a sinistra del logo Ferlog, consente lo switch in ogni momento. La scelta è memorizzata sul dispositivo. I campi, l’anagrafica e le commesse sono condivisi e i cartellini già compilati non si perdono cambiando profilo. CLASSIC stampa quattro cartellini 84 × 120 mm uniti in un blocco 2 × 2 centrato, con bordi tratteggiati e lati centrali condivisi; MAXI stampa quattro cartellini grandi, separati e centrati nei rispettivi quadranti. Il selettore stock è visibile solo in MAXI.
+
+NUOVO NOME E NAVIGAZIONE
+Il titolo della pagina e il bookmark sono CartellinoSmart. Premi TAB per passare da un campo compilabile all’altro e INVIO per passare al cartellino successivo; quando ci sono suggerimenti codice/commessa, INVIO seleziona prima il suggerimento evidenziato. Guida rapida e segnalazioni sono espandibili; la sezione segnalazioni si trova sotto l’anteprima. Il pulsante mobile “Dati” torna all’inserimento.
+
+Il footer mostra CartellinoSmart v. 3.1.4 e non viene stampato. La cronologia versioni non è più presente nell’interfaccia.
+
+VERSIONE 3.0.1 — CORREZIONE INTERAZIONE TOUCH
+Il selettore FORZA STOCK E del profilo MAXI applica la grafica hover solo sui dispositivi con puntatore; su smartphone la resa attiva dipende esclusivamente dallo stato del pulsante.
+
+
+CODICI NON TROVATI
+Se il codice inserito è errato o non presente in anagrafica, la segnalazione resta visibile nell’interfaccia ma la cella DESCRIZIONE del cartellino stampato resta vuota.
+
+
+VERSIONE 3.1.0 — LAYOUT RESPONSIVE E ANTEPRIMA
+Le schede di inserimento sono state riorganizzate in una struttura coerente su desktop, notebook e smartphone: codice e descrizione nella prima riga; quantità, commessa con descrizione, ubicazione, copie e azioni nella riga successiva sui display ampi. Su smartphone i campi si adattano su più righe. Il pulsante “+” inserisce un nuovo cartellino subito dopo la scheda selezionata. L’indicatore di aggiornamento e consistenza dell’anagrafica è collocato sotto il titolo dell’elenco, accanto al conteggio delle righe compilate. L’anteprima ora ha una card bianca della stessa larghezza dell’elenco e un’area A4 neutra grigio chiaro; in stampa il contenitore e i suoi fondi sono rimossi. La logica di composizione e le dimensioni di stampa CLASSIC/MAXI non sono state modificate.
+
+
+VERSIONE 3.1.1 — CORREZIONE HEADER E GRIGLIA
+Ripristinato l’header a tre aree conforme al mockup: marchio CartellinoSmart a sinistra, logo Ferlog centrato e comandi profilo, tema e installazione a destra (su smartphone il comando installazione resta disponibile nel menu nativo del browser). Corretta l’eredità delle coordinate CSS della vecchia scheda, che alterava l’ordine e la larghezza dei campi nella nuova impaginazione.
+
+
+VERSIONE 3.1.2 — CONTROLLI COMMESSA, COPIE E TEMA SCURO
+Il campo Commessa usa un solo controllo per codice, descrizione della commessa selezionata e apertura dell’elenco; la descrizione si aggiorna con la selezione e rimane completa nell’elenco dei suggerimenti. Il controllo Copie riprende il formato compatto del mockup, con meno e più integrati in un’unica superficie. La palette scura torna alle superfici blu, inclusi header e riquadri iniziali. Il pulsante Installa app mantiene testo bianco ad alto contrasto anche in hover e focus. Anagrafica, commesse, comportamento di compilazione e formati di stampa non sono stati modificati.
+
+
+VERSIONE 3.1.3 — RIFINITURE COMMESSA, MAXI E TEMA CHIARO
+La descrizione della commessa rimane su una riga nei layout desktop/notebook e il testo completo resta disponibile nel suggerimento. Il controllo FORZA STOCK E ha altezza uniforme di 40 px e non mostra più l’etichetta “STOCK · SOLO MAXI”. Il tema chiaro usa superfici bianche e grigie con sfondo #f9f9fb; il tema scuro blu e le dimensioni e logiche di stampa non cambiano.
+
+
+VERSIONE 3.1.4 — AVVIO TEMA, PALETTE NEUTRA E DESKTOP AMPIO
+Il tema salvato viene applicato nell’head prima dei fogli di stile e del primo rendering, evitando il flash iniziale della palette predefinita. I token chiari sono stati neutralizzati eliminando le tonalità rosate. L’header usa una card coerente con le altre sezioni; sui monitor larghi la pagina si espande fino a 1500 px e distribuisce meglio i campi della riga senza introdurre overflow. Nessuna modifica ai dati o alla stampa.
