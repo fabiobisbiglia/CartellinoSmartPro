@@ -82,11 +82,12 @@
   }
 
   function addScan(data, source) {
-    const record = { id: newId(), material: data.material, job: data.job, location: data.location, payload: data.payload };
+    const record = { id: newId(), material: data.material, job: data.job, location: data.location, payload: data.payload, sentSessions: [] };
     scans.unshift(record);
     const saved = persistScans();
     renderCollection();
     renderLastScan(record);
+    window.dispatchEvent(new CustomEvent('cartellinosmart:scan-added', { detail: record }));
     setStatus(saved
       ? (source === 'camera' ? 'QR acquisito e salvato su questo dispositivo. La fotocamera è stata fermata.' : 'Cartellino aggiunto alla raccolta locale.')
       : 'Cartellino acquisito, ma la memoria locale non è riuscita a salvarlo. Esporta i dati prima di chiudere la pagina.', 'warning');
@@ -135,7 +136,14 @@
       const locationLabel = document.createElement('strong');
       locationLabel.textContent = 'Ubicazione: ';
       location.append(locationLabel, document.createTextNode(record.location || '—'));
-      meta.append(job, location);
+      const transfer = document.createElement('div');
+      const sync = window.CartellinoMobileSync;
+      const sessionId = sync && sync.currentSessionId ? sync.currentSessionId() : null;
+      const sentSessions = Array.isArray(record.sentSessions) ? record.sentSessions : [];
+      transfer.textContent = sessionId && sentSessions.includes(sessionId)
+        ? 'Trasferito alla sessione PC attiva'
+        : (sentSessions.length ? 'Trasferito in una sessione precedente' : 'Salvato solo sul telefono');
+      meta.append(job, location, transfer);
       main.append(code, meta);
 
       const remove = document.createElement('button');
@@ -308,4 +316,16 @@
     navigator.serviceWorker.register('./service-worker.js').catch(() => {});
   }
   window.addEventListener('pagehide', () => stopCamera(false));
+  window.CartellinoScanner = {
+    list: () => scans.slice(),
+    markSent: (id, sessionId) => {
+      const record = scans.find((item) => item.id === id);
+      if (!record) return;
+      if (!Array.isArray(record.sentSessions)) record.sentSessions = [];
+      if (!record.sentSessions.includes(sessionId)) record.sentSessions.push(sessionId);
+      persistScans();
+      renderCollection();
+    },
+    render: renderCollection
+  };
 })();

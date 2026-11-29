@@ -8,6 +8,7 @@
   <title>Scanner QR · CartellinoSmart Pro</title>
   <link rel="icon" href="./icons/cartellinosmart-192-v3.2.1.png">
   <link rel="stylesheet" href="./scanner.css">
+  <link rel="stylesheet" href="./firebase-sync.css">
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('cartellinosmartpro-theme') === 'dark' ? 'dark' : 'light';
@@ -33,7 +34,18 @@
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">PROFILO QR MOBILE</p>
       <h1 id="page-title">Scansiona i cartellini</h1>
-      <p>Inquadra un QR per aggiungere codice materiale, commessa e ubicazione alla raccolta di questo dispositivo.</p>
+      <p>Inquadra il QR del cartellino. Se il telefono è abbinato a una sessione PC, i dati vengono trasferiti per il controllo e la modifica prima della stampa manuale.</p>
+    </section>
+
+    <section class="surface mobile-pair-card" aria-labelledby="sync-title">
+      <div class="section-heading compact">
+        <div><p class="eyebrow">COLLEGAMENTO TEMPORANEO</p><h2 id="sync-title">Trasferisci al PC</h2></div>
+      </div>
+      <div id="sync-status" class="status" role="status" aria-live="polite">Sul PC apri CartellinoSmart Pro, seleziona QR MOBILE e premi “Apri sessione”. Poi scansiona il QR mostrato sul PC.</div>
+      <label class="sr-only" for="sync-link">Link di abbinamento dal PC</label>
+      <div class="mobile-pair-form"><input id="sync-link" class="sync-link-input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Incolla qui il link mostrato sul PC"><button id="sync-connect" class="button tonal" type="button">Collega</button></div>
+      <div class="camera-actions mobile-pair-actions"><button id="sync-retry" class="button outlined" type="button" hidden>Riprova collegamento</button><button id="sync-upload-pending" class="button outlined" type="button" disabled>Nessuna scansione in attesa</button><button id="sync-disconnect" class="text-button danger-text" type="button" disabled>Scollega telefono</button></div>
+      <p class="privacy-note">Il collegamento usa un codice casuale temporaneo. Le scansioni non vengono inviate prima dell’abbinamento; alla chiusura della sessione PC i dati cloud temporanei vengono eliminati.</p>
     </section>
 
     <section class="surface scanner-card" aria-labelledby="camera-title">
@@ -84,7 +96,7 @@
     <section class="surface collection-card" aria-labelledby="collection-title">
       <div class="section-heading collection-heading">
         <div>
-          <p class="eyebrow">SALVATA SOLO QUI</p>
+          <p class="eyebrow">RACCOLTA DEL TELEFONO</p>
           <h2 id="collection-title">Raccolta</h2>
           <p id="collection-count" class="collection-count">0 cartellini</p>
         </div>
@@ -104,11 +116,12 @@
       <button id="clear-collection" class="text-button danger-text" type="button" disabled>Svuota raccolta</button>
     </section>
 
-    <p class="page-footnote">I dati restano nella memoria locale del browser. L’invio o la sincronizzazione al PC non sono attivi in questa versione.</p>
+    <p class="page-footnote">Le scansioni sono conservate anche localmente sul telefono. Solo dopo l’abbinamento vengono inviate al PC; chiudendo la sessione PC i dati temporanei sul cloud vengono eliminati.</p>
   </main>
 
   <canvas id="scan-canvas" hidden></canvas>
   <script src="./jsQR.js"></script>
   <script src="./scanner.js"></script>
+  <script type="module" src="./firebase-mobile-sync.js"></script>
 </body>
 </html>

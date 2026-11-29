@@ -1,7 +1,7 @@
-/* CartellinoSmart Pro 3.2.8 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
+/* CartellinoSmart Pro 3.3.0 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
 'use strict';
 
-const CACHE_NAME = 'cartellinosmartpro-3.2.8-qr-mobile-scanner-test';
+const CACHE_NAME = 'cartellinosmartpro-3.3.0-qr-mobile-firebase';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,10 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './pwa-install.css',
   './pwa-install.js',
+  './firebase-config.js',
+  './firebase-pc-sync.js',
+  './firebase-mobile-sync.js',
+  './firebase-sync.css',
   './icons/cartellinosmart-192-v3.2.1.png',
   './icons/cartellinosmart-512-v3.2.1.png'
 ];
