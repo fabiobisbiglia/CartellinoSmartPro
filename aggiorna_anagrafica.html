@@ -193,7 +193,7 @@ document.getElementById('f').onchange=function(e){
 };
 publish.onclick=async function(){
  if(!adminActive||!rows.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';
- try{var result=await publishCatalog('materials',rows);publishStatus.textContent='Pubblicata l’anagrafica: '+result.count+' materiali.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success';}
+ try{var result=await publishCatalog('materials',rows);publishStatus.textContent='Pubblicata l’anagrafica: '+result.count+' materiali · '+(result.bytes/1048576).toFixed(2)+' MB via '+result.transport+'.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success';}
  catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita. I dati caricati non sono stati confermati.';publishStatus.dataset.kind='error';}
  finally{updatePublishState()}
 };
