@@ -2,6 +2,37 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "catalogs": {
+      "materials": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'f.bisbiglia@ferlog.it' && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['schemaVersion', 'updatedAt', 'count', 'rows']) && newData.child('schemaVersion').val() === 1 && newData.child('updatedAt').isNumber() && newData.child('count').isNumber() && newData.child('rows').hasChildren()",
+        "rows": {
+          "$index": {
+            ".validate": "newData.hasChildren() && newData.child('0').isString() && newData.child('1').isString() && newData.child('2').isString() && newData.child('0').val().length > 0 && newData.child('0').val().length <= 100 && newData.child('1').val().length <= 300 && newData.child('2').val().length <= 5"
+          }
+        }
+      },
+      "jobs": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'f.bisbiglia@ferlog.it' && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['schemaVersion', 'updatedAt', 'count', 'rows']) && newData.child('schemaVersion').val() === 1 && newData.child('updatedAt').isNumber() && newData.child('count').isNumber() && newData.child('rows').hasChildren()",
+        "rows": {
+          "$index": {
+            ".validate": "newData.hasChildren(['c', 'd']) && newData.child('c').isString() && newData.child('c').val().length > 0 && newData.child('c').val().length <= 100 && newData.child('d').isString() && newData.child('d').val().length <= 300"
+          }
+        }
+      }
+    },
+    "catalogBackups": {
+      "$catalog": {
+        ".read": "auth != null && auth.token.email === 'f.bisbiglia@ferlog.it' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'f.bisbiglia@ferlog.it' && auth.token.email_verified === true",
+        "$backupId": {
+          ".validate": "newData.hasChildren(['replacedAt', 'data']) && newData.child('replacedAt').isNumber() && newData.child('data').hasChildren()"
+        }
+      }
+    },
     "sessions": {
       "$sessionId": {
         ".write": "auth != null && data.child('meta').child('ownerUid').val() === auth.uid && !newData.exists()",

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef0f5">
+<meta name="robots" content="noindex,nofollow">
+<title>Aggiorna anagrafica · CartellinoSmartPro</title>
+<style>
+:root{--font:"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;--fd:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;--sp:cubic-bezier(.34,1.56,.64,1);color-scheme:light;--bg:#eef0f5;--card:#fff;--row:#f7f8fb;--fld:#e9ecf1;--fldh:#e0e4ea;--fldf:#fff;--ol:#79828e;--olv:#d6dce3;--on:#1b232c;--onv:#56606c;--p:#c00500;--onp:#fff;--pc:#ffdad4;--onpc:#410100;--sc:#dde5ee;--onsc:#1a2733;--e:#ba1a1a;--ec:#ffdad6;--ok:#1b6b3a;--okc:#d3f0dc;--scrim:rgba(14,20,27,.5);--e1:0 1px 2px rgba(20,30,45,.08),0 2px 10px rgba(20,30,45,.06);--e3:0 4px 14px rgba(20,30,45,.14),0 14px 36px rgba(20,30,45,.14);--surface:var(--card);--surface-alt:var(--row);--field:var(--fld);--soft:var(--fldh);--line:var(--olv);--ink:var(--on);--mut:var(--onv);--accent:var(--p);--accent-ink:var(--onp);--accent-soft:var(--pc);--shadow:var(--e3);--good:var(--ok);--good-bg:var(--okc);--bad:var(--e);--bad-bg:var(--ec)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0d131a;--card:#151f2a;--row:#1b2632;--fld:#243242;--fldh:#2b3b4d;--fldf:#0f1822;--ol:#7f8d9c;--olv:#354352;--on:#e6ecf2;--onv:#b0bcc8;--p:#ff8a80;--onp:#3f0003;--pc:#5d120f;--onpc:#ffdad4;--sc:#2f4153;--onsc:#d5e3f1;--e:#ffb4ab;--ec:#5f1d1d;--ok:#9ce3b1;--okc:#173627;--scrim:rgba(0,0,0,.62);--e1:0 1px 3px rgba(0,0,0,.45);--e3:0 6px 16px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);transition:background-color .2s ease,color .2s ease}
+.page{width:min(100% - 32px,920px);margin:0 auto;padding:24px 0 18px}
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand-link{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:17px;font-weight:800}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid transparent;border-radius:999px;background:var(--field);color:var(--mut);font:700 12px/1 var(--font);letter-spacing:.02em;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.theme-toggle:hover{background:var(--soft);border-color:var(--mut)}.theme-toggle[aria-pressed="true"]{border-color:transparent;background:var(--accent-soft);color:var(--onpc)}
+.theme-icon{font-size:17px;line-height:1;color:var(--accent)}
+.page-intro{margin:0 0 20px}
+.eyebrow{margin:0 0 5px;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+h1{margin:0;font-family:var(--fd);font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.025em}
+.lede{max-width:700px;margin:9px 0 0;color:var(--mut)}
+.card{margin:0 0 14px;padding:20px 22px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.step-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.step-number{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:750}
+.step-heading h2{margin:1px 0 3px;font-family:var(--fd);font-size:17px;line-height:1.3}
+.step-heading p{margin:0;color:var(--mut);font-size:13px}
+.file-label,.field-label{display:block;margin:0 0 7px;color:var(--mut);font-size:12px;font-weight:700}
+input,textarea{font:inherit;color:var(--ink)}
+input[type="file"],input.c,input.d,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+input[type="file"]{padding:8px}
+input.c,input.d{min-height:42px;padding:8px 10px}
+textarea{display:block;min-height:112px;padding:11px 12px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-color:var(--accent)}
+input[type="file"]::file-selector-button{min-height:34px;margin-right:10px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-alt);color:var(--ink);font:600 13px var(--font);cursor:pointer}
+button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--sc);color:var(--onsc);font:600 14px/1 var(--font);cursor:pointer;box-shadow:var(--e1);transition:background-color .2s ease,color .2s ease,transform .2s ease,border-radius .35s var(--sp)}
+button:hover:not(:disabled){filter:brightness(.97)}
+button:active:not(:disabled){border-radius:14px;transform:scale(.985)}
+button.main{background:var(--accent);color:var(--accent-ink);box-shadow:var(--e1)}
+button.main:hover:not(:disabled){filter:brightness(.94)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.main:disabled{background:var(--soft);color:var(--mut);opacity:1;box-shadow:none}
+.status{display:flex;align-items:center;min-height:46px;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);color:var(--mut);font-size:13px}
+.ok{color:var(--good);font-weight:650}.err{color:var(--bad);font-weight:650}
+.small{color:var(--mut);font-size:13px}
+code{padding:2px 5px;border-radius:5px;background:var(--soft);color:var(--ink);font:500 .92em ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.page-footer{padding:8px 2px 0;color:var(--mut);font-size:12px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}
+th{padding:0 8px 2px;text-align:left;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+td{padding:3px 4px;vertical-align:middle}
+tbody tr{background:var(--surface-alt)}
+tbody td:first-child{padding-left:8px}
+tbody td:last-child{padding-right:8px}
+.mv{width:52px}
+.mvs{display:flex;flex-direction:column;gap:3px}
+.mvs button{display:flex;align-items:center;justify-content:center;width:34px;height:20px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.mvs button:disabled{opacity:.35;cursor:default}
+.mvs svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.x{display:grid;place-items:center;width:38px;min-height:38px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--bad);font-size:16px;box-shadow:none}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#add{background:var(--accent-soft);color:var(--onpc);box-shadow:none}
+#add:hover:not(:disabled){background:var(--accent);color:var(--onp)}
+#pa{background:var(--sc);color:var(--onsc);box-shadow:none}
+#p{margin-top:4px}
+#msg,#m{min-height:20px;color:var(--good);font-size:13px;font-weight:600}
+@media(max-width:640px){
+ .page{width:min(100% - 24px,920px);padding-top:16px}
+ .page-header{margin-bottom:20px}
+ .brand-mark{width:32px;height:32px}
+ .theme-toggle{min-height:38px;padding:0 11px}
+ .card{padding:16px 14px;border-radius:20px}
+ .step-heading{margin-bottom:13px}
+ table,tbody{display:block;width:100%}
+ thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ tbody{display:grid;gap:10px}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"code remove" "desc move";gap:8px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--surface-alt)}
+ tbody td{display:block;min-width:0;padding:0!important}
+ tbody td:nth-child(1){grid-area:code}
+ tbody td:nth-child(2){grid-area:desc}
+ tbody td:nth-child(3){grid-area:remove;align-self:start}
+ tbody td:nth-child(4){grid-area:move;align-self:end;width:auto}
+ tbody td[data-label]::before{content:attr(data-label);display:block;margin:0 0 4px 2px;color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ tbody td:nth-child(3)::before,tbody td:nth-child(4)::before{content:none}
+ .mvs{flex-direction:row;gap:6px;justify-content:flex-end}
+ .mvs button{width:36px;height:36px;border-radius:11px}
+ .x{width:36px;min-height:36px}
+}
+
+.auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.auth-fields input{display:block}.auth-fields .field-label{margin-top:0}
+#admin-workspace[hidden],#admin-login-form[hidden],#admin-signed-in[hidden]{display:none!important}
+#admin-auth-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#admin-auth-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+#publish-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#publish-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+@media(max-width:640px){.auth-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="page-header">
+<a class="brand-link" href="https://fabiobisbiglia.github.io/CartellinoSmartPro/" target="_blank" rel="noopener noreferrer" aria-label="Apri CartellinoSmart online"><span class="brand-mark" aria-hidden="true">CS</span><span>CartellinoSmart</span></a>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Attiva tema scuro"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Tema scuro</span></button>
+</header>
+<section class="page-intro"><p class="eyebrow">Strumenti di aggiornamento</p><h1>Aggiorna anagrafica</h1><p class="lede">Aggiorna i dati dei materiali condivisi dall’app CartellinoSmartPro: verifica il catalogo e pubblicalo in Firebase senza sostituire file su GitHub.</p></section>
+<section class="card" aria-labelledby="admin-auth-heading">
+<div class="step-heading"><span class="step-number" aria-hidden="true">A</span><div><h2 id="admin-auth-heading">Accesso amministratore</h2><p>Accedi con l’account verificato autorizzato a pubblicare i cataloghi.</p></div></div>
+<div id="admin-login-form">
+<div class="auth-fields"><div><label class="field-label" for="admin-email">Email amministratore</label><input class="c" id="admin-email" type="email" value="f.bisbiglia@ferlog.it" autocomplete="username" required></div><div><label class="field-label" for="admin-password">Password</label><input class="c" id="admin-password" type="password" autocomplete="current-password" required></div></div>
+<div class="actions"><button class="main" id="admin-sign-in" type="button">Accedi</button><button id="admin-register" type="button">Crea account admin</button><button id="admin-reset" type="button">Reimposta password</button></div>
+<p class="small">Al primo accesso crea l’account e verifica l’indirizzo dall’email inviata da Firebase. La password non viene salvata in questa pagina.</p>
+</div>
+<div id="admin-signed-in" hidden><p>Sessione amministratore: <strong id="admin-user-email"></strong></p><button id="admin-sign-out" type="button">Esci</button></div>
+<div id="admin-auth-status" class="status" role="status" aria-live="polite">I cataloghi possono essere letti dall’app senza login; solo l’account amministratore verificato può modificarli.</div>
+</section>
+<div id="admin-workspace" hidden>
+
+
+<section class="card" aria-labelledby="anagrafica-step-1">
+<div class="step-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 id="anagrafica-step-1">Seleziona o importa i dati</h2><p>Usa LISTA_MATERIALI_STOCK.xlsx oppure un CSV con codice, descrizione e stock nelle colonne A, B e C. Puoi anche caricare l’anagrafica attualmente pubblicata.</p></div></div>
+<label class="file-label" for="f">File Excel o CSV</label>
+<input type="file" id="f" accept=".xlsx,.csv" aria-describedby="file-help">
+<p id="file-help" class="small">Per Excel viene letto il foglio LISTA_MATERIALI_STOCK; se non è presente, viene usato il primo foglio.</p>
+<div id="o" class="status" role="status" aria-live="polite">In attesa del file…</div>
+</section>
+<section class="card" aria-labelledby="anagrafica-step-2">
+<div class="step-heading"><span class="step-number" aria-hidden="true">2</span><div><h2 id="anagrafica-step-2">Controlla e pubblica il catalogo</h2><p>Il caricamento aggiorna i dati condivisi in Firebase. Prima di sostituire un catalogo esistente viene salvata una copia di ripristino.</p></div></div>
+<div class="actions"><button id="load-current" type="button">Carica catalogo da Firebase</button><button id="load-legacy" type="button">Usa anagrafica attuale</button><button id="publish" class="main" type="button" disabled>Pubblica su Firebase</button></div>
+<div id="publish-status" class="status" role="status" aria-live="polite">Scegli un file o carica il catalogo esistente per visualizzarne il conteggio, poi premi Pubblica.</div>
+</section>
+</div>
+<footer class="page-footer">Il file Excel/CSV viene elaborato nel browser; i dati vengono inviati solo a Firebase quando premi Pubblica.</footer>
+</main>
+<script type="module">
+import { initCatalogAdminUi } from "./firebase-catalog-admin-ui.js";
+import { publishCatalog, readCatalog } from "./firebase-catalog-admin.js";
+String.prototype.trim=function(){return this.replace(/^[\s\u00A0\u200B-\u200F\u2060\uFEFF]+|[\s\u00A0\u200B-\u200F\u2060\uFEFF]+$/g,'')};
+var rows=[],o=document.getElementById('o'),publish=document.getElementById('publish'),publishStatus=document.getElementById('publish-status'),adminActive=false;
+function updatePublishState(){publish.disabled=!adminActive||!rows.length}
+function u16(b,i){return b[i]|b[i+1]<<8}function u32(b,i){return(b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]*16777216)>>>0}
+async function unzip(buf){
+ var b=new Uint8Array(buf),e=b.length-22;
+ while(e>=0&&u32(b,e)!==0x06054b50)e--;
+ if(e<0)throw new Error('file non valido');
+ var n=u16(b,e+10),p=u32(b,e+16),files={},dec=new TextDecoder();
+ for(var i=0;i<n;i++){
+  var m=u16(b,p+10),cs=u32(b,p+20),nl=u16(b,p+28),el=u16(b,p+30),cl=u16(b,p+32),lo=u32(b,p+42);
+  var name=dec.decode(b.subarray(p+46,p+46+nl));
+  files[name]={m:m,cs:cs,lo:lo};p+=46+nl+el+cl;
+ }
+ async function get(name){
+  var f=files[name];if(!f)return null;
+  var s=f.lo+30+u16(b,f.lo+26)+u16(b,f.lo+28),data=b.subarray(s,s+f.cs);
+  if(f.m===0)return dec.decode(data);
+  var st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return dec.decode(await new Response(st).arrayBuffer());
+ }
+ return get;
+}
+function xml(t){return new DOMParser().parseFromString(t,'application/xml')}
+async function readXlsx(buf){
+ var get=await unzip(buf);
+ var wb=xml(await get('xl/workbook.xml')),rel=xml(await get('xl/_rels/workbook.xml.rels'));
+ var sheets=Array.prototype.map.call(wb.getElementsByTagName('sheet'),function(s){return{n:s.getAttribute('name'),id:s.getAttribute('r:id')}});
+ var sh=sheets.filter(function(s){return s.n==='LISTA_MATERIALI_STOCK'})[0]||sheets[0];
+ var target='';Array.prototype.forEach.call(rel.getElementsByTagName('Relationship'),function(r){if(r.getAttribute('Id')===sh.id)target=r.getAttribute('Target')});
+ var path=target.charAt(0)==='/'?target.slice(1):'xl/'+target;
+ var ss=[],sst=await get('xl/sharedStrings.xml');
+ if(sst)Array.prototype.forEach.call(xml(sst).getElementsByTagName('si'),function(si){
+  var t='';Array.prototype.forEach.call(si.getElementsByTagName('t'),function(x){if(x.parentNode.nodeName!=='rPh')t+=x.textContent});ss.push(t)});
+ var cells=xml(await get(path)).getElementsByTagName('c'),map={},out=[];
+ for(var i=0;i<cells.length;i++){
+  var c=cells[i],r=c.getAttribute('r'),m=/^([A-C])(\d+)$/.exec(r);if(!m)continue;
+  var t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],val='';
+  if(t==='inlineStr')val=c.textContent;else if(v){val=v.textContent;if(t==='s')val=ss[+val]||''}
+  var rn=+m[2];(map[rn]=map[rn]||['','',''])['ABC'.indexOf(m[1])]=val;
+ }
+ Object.keys(map).map(Number).sort(function(a,b){return a-b}).forEach(function(k){out.push(map[k])});
+ return{rows:out,sheet:sh.n};
+}
+function csv(t){var sep=(t.split(';').length>t.split(',').length)?';':',';return t.split(/\r?\n/).map(function(l){var a=[],c='',q=false;for(var i=0;i<l.length;i++){var ch=l[i];if(ch=='"')q=!q;else if(ch==sep&&!q){a.push(c);c=''}else c+=ch}a.push(c);return a})}
+function done(r,n){
+ var normalized=r.map(function(x){return[String(x[0]==null?'':x[0]).trim(),String(x[1]==null?'':x[1]).trim(),String(x[2]==null?'':x[2]).trim().toUpperCase()]}).filter(function(x){return x[0]&&x[0]!=='0'});
+ if(normalized[0]&&/codice|material/i.test(normalized[0][0]))normalized.shift();
+ var seen=Object.create(null),duplicates=0;rows=[];normalized.forEach(function(x){var k=x[0].toUpperCase();if(seen[k]){duplicates++;return}seen[k]=true;rows.push(x)});
+ o.textContent=rows.length?'Letti '+rows.length+' materiali da '+n+'. Esempio: '+rows.slice(0,2).map(function(x){return x.join(' / ')}).join(' | ')+(duplicates?' · rimossi '+duplicates+' codici duplicati (mantenuta la prima riga)':''):'Nessun materiale trovato nel file.';
+ updatePublishState();
+}
+document.getElementById('f').onchange=function(e){
+ var f=e.target.files[0];if(!f)return;var rd=new FileReader();o.textContent='Lettura in corso...';
+ if(/\.csv$/i.test(f.name)){rd.onload=function(){done(csv(rd.result),f.name)};rd.readAsText(f)}
+ else{rd.onload=function(){readXlsx(rd.result).then(function(r){done(r.rows,f.name+' (foglio '+r.sheet+')')}).catch(function(x){o.innerHTML='<span class="err">Impossibile leggere il file ('+x.message+'). Salvalo come CSV e riprova.</span>'})};rd.readAsArrayBuffer(f)}
+};
+publish.onclick=async function(){
+ if(!adminActive||!rows.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';
+ try{var result=await publishCatalog('materials',rows);publishStatus.textContent='Pubblicata l’anagrafica: '+result.count+' materiali.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success';}
+ catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita. I dati caricati non sono stati confermati.';publishStatus.dataset.kind='error';}
+ finally{updatePublishState()}
+};
+async function loadCurrent(){
+ try{var data=await readCatalog('materials');if(!data||!Array.isArray(data.rows))throw new Error('In Firebase non è ancora presente un catalogo materiali. Usa l’anagrafica attuale o seleziona un file.');done(data.rows,'Firebase (aggiornata '+(data.updatedAt?new Date(Number(data.updatedAt)).toLocaleString('it-IT'):'data non disponibile')+')');publishStatus.textContent='Catalogo Firebase caricato per la revisione. Premi Pubblica solo se vuoi sostituirlo.';publishStatus.dataset.kind='success';}
+ catch(error){publishStatus.textContent=error.message||'Lettura da Firebase non riuscita.';publishStatus.dataset.kind='error'}
+}
+async function loadLegacy(){
+ try{await import('./anagrafica.js?migrazione='+Date.now());if(!window.ANAGRAFICA||!Array.isArray(window.ANAGRAFICA.rows))throw new Error('Il file anagrafica.js pubblicato non contiene dati riconoscibili.');done(window.ANAGRAFICA.rows,'anagrafica.js pubblicata ('+window.ANAGRAFICA.aggiornata+')');publishStatus.textContent='Copia di migrazione pronta. Controlla il conteggio e premi Pubblica per trasferirla in Firebase.';publishStatus.dataset.kind='success';}
+ catch(error){publishStatus.textContent='Non riesco a leggere l’anagrafica pubblicata: '+(error.message||'errore di caricamento');publishStatus.dataset.kind='error'}
+}
+document.getElementById('load-current').onclick=loadCurrent;
+document.getElementById('load-legacy').onclick=loadLegacy;
+initCatalogAdminUi(function(user){
+ adminActive=!!user;document.getElementById('admin-workspace').hidden=!user;updatePublishState();
+ if(user)loadCurrent().then(function(){if(!rows.length)loadLegacy()});
+}).catch(function(error){var s=document.getElementById('admin-auth-status');s.textContent=error.message||'Firebase Authentication non disponibile.';s.dataset.kind='error'});
+</script>
+<script>
+(function(){
+ var root=document.documentElement,button=document.getElementById('theme-toggle');
+ function setTheme(dark,save){
+  if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+  button.setAttribute('aria-pressed',dark?'true':'false');
+  var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#0d131a':'#eef0f5';
+  button.setAttribute('aria-label',dark?'Attiva tema chiaro':'Attiva tema scuro');
+  button.querySelector('.theme-icon').textContent=dark?'☀':'☾';
+  button.querySelector('.theme-label').textContent=dark?'Tema chiaro':'Tema scuro';
+  if(save){try{localStorage.setItem('cartellini-theme',dark?'dark':'light')}catch(e){}}
+ }
+ var saved='';try{saved=localStorage.getItem('cartellini-theme')||''}catch(e){}
+ setTheme(saved==='dark',false);
+ button.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')!=='dark',true)});
+})();
+</script>
+</body>
+</html>

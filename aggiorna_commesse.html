@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef0f5">
+<meta name="robots" content="noindex,nofollow">
+<title>Aggiorna commesse · CartellinoSmartPro</title>
+<style>
+:root{--font:"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;--fd:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;--sp:cubic-bezier(.34,1.56,.64,1);color-scheme:light;--bg:#eef0f5;--card:#fff;--row:#f7f8fb;--fld:#e9ecf1;--fldh:#e0e4ea;--fldf:#fff;--ol:#79828e;--olv:#d6dce3;--on:#1b232c;--onv:#56606c;--p:#c00500;--onp:#fff;--pc:#ffdad4;--onpc:#410100;--sc:#dde5ee;--onsc:#1a2733;--e:#ba1a1a;--ec:#ffdad6;--ok:#1b6b3a;--okc:#d3f0dc;--scrim:rgba(14,20,27,.5);--e1:0 1px 2px rgba(20,30,45,.08),0 2px 10px rgba(20,30,45,.06);--e3:0 4px 14px rgba(20,30,45,.14),0 14px 36px rgba(20,30,45,.14);--surface:var(--card);--surface-alt:var(--row);--field:var(--fld);--soft:var(--fldh);--line:var(--olv);--ink:var(--on);--mut:var(--onv);--accent:var(--p);--accent-ink:var(--onp);--accent-soft:var(--pc);--shadow:var(--e3);--good:var(--ok);--good-bg:var(--okc);--bad:var(--e);--bad-bg:var(--ec)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0d131a;--card:#151f2a;--row:#1b2632;--fld:#243242;--fldh:#2b3b4d;--fldf:#0f1822;--ol:#7f8d9c;--olv:#354352;--on:#e6ecf2;--onv:#b0bcc8;--p:#ff8a80;--onp:#3f0003;--pc:#5d120f;--onpc:#ffdad4;--sc:#2f4153;--onsc:#d5e3f1;--e:#ffb4ab;--ec:#5f1d1d;--ok:#9ce3b1;--okc:#173627;--scrim:rgba(0,0,0,.62);--e1:0 1px 3px rgba(0,0,0,.45);--e3:0 6px 16px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);transition:background-color .2s ease,color .2s ease}
+.page{width:min(100% - 32px,920px);margin:0 auto;padding:24px 0 18px}
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand-link{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:17px;font-weight:800}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid transparent;border-radius:999px;background:var(--field);color:var(--mut);font:700 12px/1 var(--font);letter-spacing:.02em;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.theme-toggle:hover{background:var(--soft);border-color:var(--mut)}.theme-toggle[aria-pressed="true"]{border-color:transparent;background:var(--accent-soft);color:var(--onpc)}
+.theme-icon{font-size:17px;line-height:1;color:var(--accent)}
+.page-intro{margin:0 0 20px}
+.eyebrow{margin:0 0 5px;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+h1{margin:0;font-family:var(--fd);font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.025em}
+.lede{max-width:700px;margin:9px 0 0;color:var(--mut)}
+.card{margin:0 0 14px;padding:20px 22px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.step-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.step-number{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:750}
+.step-heading h2{margin:1px 0 3px;font-family:var(--fd);font-size:17px;line-height:1.3}
+.step-heading p{margin:0;color:var(--mut);font-size:13px}
+.file-label,.field-label{display:block;margin:0 0 7px;color:var(--mut);font-size:12px;font-weight:700}
+input,textarea{font:inherit;color:var(--ink)}
+input[type="file"],input.c,input.d,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+input[type="file"]{padding:8px}
+input.c,input.d{min-height:42px;padding:8px 10px}
+textarea{display:block;min-height:112px;padding:11px 12px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-color:var(--accent)}
+input[type="file"]::file-selector-button{min-height:34px;margin-right:10px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-alt);color:var(--ink);font:600 13px var(--font);cursor:pointer}
+button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--sc);color:var(--onsc);font:600 14px/1 var(--font);cursor:pointer;box-shadow:var(--e1);transition:background-color .2s ease,color .2s ease,transform .2s ease,border-radius .35s var(--sp)}
+button:hover:not(:disabled){filter:brightness(.97)}
+button:active:not(:disabled){border-radius:14px;transform:scale(.985)}
+button.main{background:var(--accent);color:var(--accent-ink);box-shadow:var(--e1)}
+button.main:hover:not(:disabled){filter:brightness(.94)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.main:disabled{background:var(--soft);color:var(--mut);opacity:1;box-shadow:none}
+.status{display:flex;align-items:center;min-height:46px;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);color:var(--mut);font-size:13px}
+.ok{color:var(--good);font-weight:650}.err{color:var(--bad);font-weight:650}
+.small{color:var(--mut);font-size:13px}
+code{padding:2px 5px;border-radius:5px;background:var(--soft);color:var(--ink);font:500 .92em ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.page-footer{padding:8px 2px 0;color:var(--mut);font-size:12px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}
+th{padding:0 8px 2px;text-align:left;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+td{padding:3px 4px;vertical-align:middle}
+tbody tr{background:var(--surface-alt)}
+tbody td:first-child{padding-left:8px}
+tbody td:last-child{padding-right:8px}
+.mv{width:52px}
+.mvs{display:flex;flex-direction:column;gap:3px}
+.mvs button{display:flex;align-items:center;justify-content:center;width:34px;height:20px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.mvs button:disabled{opacity:.35;cursor:default}
+.mvs svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.x{display:grid;place-items:center;width:38px;min-height:38px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--bad);font-size:16px;box-shadow:none}
+.ins{display:grid;place-items:center;width:38px;min-height:38px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--good-bg);color:var(--good);box-shadow:none}
+.x svg,.ins svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#add{background:var(--accent-soft);color:var(--onpc);box-shadow:none}
+#add:hover:not(:disabled){background:var(--accent);color:var(--onp)}
+#pa{background:var(--sc);color:var(--onsc);box-shadow:none}
+#p{margin-top:4px}
+#msg,#m{min-height:20px;color:var(--good);font-size:13px;font-weight:600}
+@media(max-width:640px){
+ .page{width:min(100% - 24px,920px);padding-top:16px}
+ .page-header{margin-bottom:20px}
+ .brand-mark{width:32px;height:32px}
+ .theme-toggle{min-height:38px;padding:0 11px}
+ .card{padding:16px 14px;border-radius:20px}
+ .step-heading{margin-bottom:13px}
+ table,tbody{display:block;width:100%}
+ thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ tbody{display:grid;gap:10px}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"code remove insert" "desc desc move";gap:8px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--surface-alt)}
+ tbody td{display:block;min-width:0;padding:0!important}
+ tbody td:nth-child(1){grid-area:code}
+ tbody td:nth-child(2){grid-area:desc}
+ tbody td:nth-child(3){grid-area:remove;align-self:start}
+ tbody td:nth-child(4){grid-area:move;align-self:end;width:auto}
+ tbody td:nth-child(5){grid-area:insert;align-self:start}
+ tbody td[data-label]::before{content:attr(data-label);display:block;margin:0 0 4px 2px;color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ tbody td:nth-child(3)::before,tbody td:nth-child(4)::before,tbody td:nth-child(5)::before{content:none}
+ .mvs{flex-direction:row;gap:6px;justify-content:flex-end}
+ .mvs button{width:36px;height:36px;border-radius:11px}
+ .x{width:36px;min-height:36px}
+ .ins{width:36px;min-height:36px}
+}
+
+.auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.auth-fields input{display:block}.auth-fields .field-label{margin-top:0}
+#admin-workspace[hidden],#admin-login-form[hidden],#admin-signed-in[hidden]{display:none!important}
+#admin-auth-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#admin-auth-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+#publish-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#publish-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+@media(max-width:640px){.auth-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="page-header">
+<a class="brand-link" href="https://fabiobisbiglia.github.io/CartellinoSmartPro/" target="_blank" rel="noopener noreferrer" aria-label="Apri CartellinoSmart online"><span class="brand-mark" aria-hidden="true">CS</span><span>CartellinoSmart</span></a>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Attiva tema scuro"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Tema scuro</span></button>
+</header>
+<section class="page-intro"><p class="eyebrow">Strumenti di aggiornamento</p><h1>Aggiorna elenco commesse</h1><p class="lede">Modifica, importa e pubblica le commesse condivise dall’app CartellinoSmartPro direttamente in Firebase.</p></section>
+<section class="card" aria-labelledby="admin-auth-heading">
+<div class="step-heading"><span class="step-number" aria-hidden="true">A</span><div><h2 id="admin-auth-heading">Accesso amministratore</h2><p>Accedi con l’account verificato autorizzato a pubblicare i cataloghi.</p></div></div>
+<div id="admin-login-form">
+<div class="auth-fields"><div><label class="field-label" for="admin-email">Email amministratore</label><input class="c" id="admin-email" type="email" value="f.bisbiglia@ferlog.it" autocomplete="username" required></div><div><label class="field-label" for="admin-password">Password</label><input class="c" id="admin-password" type="password" autocomplete="current-password" required></div></div>
+<div class="actions"><button class="main" id="admin-sign-in" type="button">Accedi</button><button id="admin-register" type="button">Crea account admin</button><button id="admin-reset" type="button">Reimposta password</button></div>
+<p class="small">Al primo accesso crea l’account e verifica l’indirizzo dall’email inviata da Firebase. La password non viene salvata in questa pagina.</p>
+</div>
+<div id="admin-signed-in" hidden><p>Sessione amministratore: <strong id="admin-user-email"></strong></p><button id="admin-sign-out" type="button">Esci</button></div>
+<div id="admin-auth-status" class="status" role="status" aria-live="polite">I cataloghi possono essere letti dall’app senza login; solo l’account amministratore verificato può modificarli.</div>
+</section>
+<div id="admin-workspace" hidden>
+
+
+<section class="card" aria-labelledby="commesse-step-1">
+<div class="step-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 id="commesse-step-1">Elenco commesse</h2><p>Modifica codici e descrizioni; il pulsante + inserisce una riga subito dopo quella selezionata, mentre le frecce riordinano l’elenco.</p></div></div>
+<div class="table-wrap"><table><colgroup><col style="width:24%"><col><col style="width:50px"><col style="width:52px"><col style="width:50px"></colgroup><thead><tr><th scope="col">Commessa</th><th scope="col">Descrizione</th><th scope="col" aria-label="Elimina"></th><th scope="col" aria-label="Ordina"></th><th scope="col" aria-label="Inserisci una riga sotto"></th></tr></thead><tbody id="r"></tbody></table></div>
+<div class="actions"><button id="add" type="button">+ Aggiungi riga</button></div>
+</section>
+<section class="card" aria-labelledby="commesse-step-2">
+<div class="step-heading"><span class="step-number" aria-hidden="true">2</span><div><h2 id="commesse-step-2">Importa da Excel</h2><p>Copia le colonne commessa e descrizione e incollale qui. I codici già presenti verranno aggiornati.</p></div></div>
+<label class="field-label" for="p">Righe copiate da Excel</label>
+<textarea id="p" placeholder="HSV0080406&#9;DESCRIZIONE DELLA COMMESSA" aria-label="Incolla due colonne: codice commessa e descrizione"></textarea>
+<div class="actions"><button id="pa" type="button">Aggiungi all’elenco</button><span id="m" role="status" aria-live="polite"></span></div>
+</section>
+<section class="card" aria-labelledby="commesse-step-3">
+<div class="step-heading"><span class="step-number" aria-hidden="true">3</span><div><h2 id="commesse-step-3">Verifica e pubblica</h2><p>La versione precedente viene salvata automaticamente prima di ogni sostituzione.</p></div></div>
+<div class="actions"><button id="load-current" type="button">Carica commesse da Firebase</button><button id="load-legacy" type="button">Usa commesse attuali</button><button id="publish" class="main" type="button" disabled>Pubblica su Firebase</button></div>
+<div id="publish-status" class="status" role="status" aria-live="polite">Accedi per caricare, modificare e pubblicare le commesse.</div>
+</section>
+</div>
+<footer class="page-footer">Le modifiche restano in bozza finché non premi Pubblica; i dati vengono salvati in Firebase.</footer>
+</main>
+<script type="module">
+import { initCatalogAdminUi } from "./firebase-catalog-admin-ui.js";
+import { publishCatalog, readCatalog } from "./firebase-catalog-admin.js";
+String.prototype.trim=function(){return this.replace(/^[\s\u00A0\u200B-\u200F\u2060\uFEFF]+|[\s\u00A0\u200B-\u200F\u2060\uFEFF]+$/g,'')};
+var R=document.getElementById('r'),M=document.getElementById('m');
+function row(c,d,after){
+ var tr=document.createElement('tr');
+ tr.innerHTML='<td data-label="Commessa"><input class="c" aria-label="Commessa" placeholder="Codice commessa"></td><td data-label="Descrizione"><input class="d" aria-label="Descrizione commessa" placeholder="Descrizione"></td><td><button class="x" type="button" title="Elimina" aria-label="Elimina commessa"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td>'+
+ '<td class="mv"><div class="mvs"><button class="up" type="button" title="Sposta su" aria-label="Sposta commessa su"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dn" type="button" title="Sposta giù" aria-label="Sposta commessa giù"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></td><td><button class="ins" type="button" title="Inserisci una riga dopo" aria-label="Inserisci una riga dopo questa commessa"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></td>';
+ tr.querySelector('.c').value=c||'';tr.querySelector('.d').value=d||'';
+ tr.querySelector('.x').onclick=function(){tr.remove();upd()};
+ tr.querySelector('.up').onclick=function(){var pv=tr.previousElementSibling;if(pv){R.insertBefore(tr,pv);upd();tr.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+ tr.querySelector('.dn').onclick=function(){var nx=tr.nextElementSibling;if(nx){R.insertBefore(nx,tr);upd();tr.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+ tr.querySelector('.ins').onclick=function(){var added=row('','',tr);added.querySelector('.c').focus();added.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ if(after&&after.parentNode===R)R.insertBefore(tr,after.nextElementSibling);else R.appendChild(tr);upd();return tr;
+}
+function upd(){Array.prototype.forEach.call(R.children,function(tr){tr.querySelector('.up').disabled=!tr.previousElementSibling;tr.querySelector('.dn').disabled=!tr.nextElementSibling})}
+function get(){var o=[];Array.prototype.forEach.call(R.children,function(tr){var c=tr.querySelector('.c').value.trim().toUpperCase(),d=tr.querySelector('.d').value.trim();if(c)o.push({c:c,d:d})});return o}
+function find(c){var f=null;Array.prototype.forEach.call(R.children,function(tr){if(tr.querySelector('.c').value.trim().toUpperCase()===c)f=tr});return f}
+(window.COMMESSE||[]).forEach(function(x){row(x.c,x.d)});if(!R.children.length)row();
+document.getElementById('add').onclick=function(){row().querySelector('.c').focus()};
+document.getElementById('pa').onclick=function(){
+ var n=0;document.getElementById('p').value.split(/\r?\n/).forEach(function(l){
+  if(!l.trim())return;var p=l.split(/\t|;/),c=(p[0]||'').trim().toUpperCase(),d=(p.slice(1).join(' ')||'').trim();if(!c)return;
+  var f=find(c);if(f){f.querySelector('.d').value=d||f.querySelector('.d').value}else row(c,d);n++});
+ document.getElementById('p').value='';M.textContent=n+' righe elaborate.';
+};
+var publish=document.getElementById('publish'),publishStatus=document.getElementById('publish-status'),adminActive=false;
+function updatePublishState(){publish.disabled=!adminActive||!get().length}
+R.addEventListener('input',updatePublishState);
+function showJobs(list,label){R.innerHTML='';(Array.isArray(list)?list:[]).forEach(function(x){row(x.c,x.d)});if(!R.children.length)row();upd();updatePublishState();publishStatus.textContent=(Array.isArray(list)?list.length:0)+' commesse caricate da '+label+'. Controlla l’elenco prima di pubblicare.';publishStatus.dataset.kind='success'}
+async function loadCurrent(){try{var data=await readCatalog('jobs');if(!data||!Array.isArray(data.rows))throw new Error('In Firebase non è ancora presente un elenco commesse. Usa il catalogo attuale o importa le righe.');showJobs(data.rows,'Firebase');}catch(error){publishStatus.textContent=error.message||'Lettura da Firebase non riuscita.';publishStatus.dataset.kind='error'}}
+async function loadLegacy(){try{await import('./commesse.js?migrazione='+Date.now());if(!Array.isArray(window.COMMESSE))throw new Error('Il file commesse.js pubblicato non contiene un elenco riconoscibile.');showJobs(window.COMMESSE,'commesse.js pubblicato');}catch(error){publishStatus.textContent='Non riesco a leggere le commesse pubblicate: '+(error.message||'errore di caricamento');publishStatus.dataset.kind='error'}}
+document.getElementById('load-current').onclick=loadCurrent;
+document.getElementById('load-legacy').onclick=loadLegacy;
+publish.onclick=async function(){var items=get(),seen=Object.create(null),unique=[];items.forEach(function(x){if(!seen[x.c]){seen[x.c]=true;unique.push(x)}});if(!adminActive||!unique.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';try{var result=await publishCatalog('jobs',unique);publishStatus.textContent='Pubblicate '+result.count+' commesse.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success'}catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita.';publishStatus.dataset.kind='error'}finally{updatePublishState()}};
+initCatalogAdminUi(function(user){adminActive=!!user;document.getElementById('admin-workspace').hidden=!user;updatePublishState();if(user)loadCurrent().then(function(){if(!get().length)loadLegacy()})}).catch(function(error){var s=document.getElementById('admin-auth-status');s.textContent=error.message||'Firebase Authentication non disponibile.';s.dataset.kind='error'});
+</script>
+<script>
+(function(){
+ var root=document.documentElement,button=document.getElementById('theme-toggle');
+ function setTheme(dark,save){
+  if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+  button.setAttribute('aria-pressed',dark?'true':'false');
+  var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#0d131a':'#eef0f5';
+  button.setAttribute('aria-label',dark?'Attiva tema chiaro':'Attiva tema scuro');
+  button.querySelector('.theme-icon').textContent=dark?'☀':'☾';
+  button.querySelector('.theme-label').textContent=dark?'Tema chiaro':'Tema scuro';
+  if(save){try{localStorage.setItem('cartellini-theme',dark?'dark':'light')}catch(e){}}
+ }
+ var saved='';try{saved=localStorage.getItem('cartellini-theme')||''}catch(e){}
+ setTheme(saved==='dark',false);
+ button.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')!=='dark',true)});
+})();
+</script>
+</body>
+</html>
