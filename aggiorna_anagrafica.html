@@ -46,7 +46,7 @@ button.main:disabled{background:var(--soft);color:var(--mut);opacity:1;box-shado
 .ok{color:var(--good);font-weight:650}.err{color:var(--bad);font-weight:650}
 .small{color:var(--mut);font-size:13px}
 code{padding:2px 5px;border-radius:5px;background:var(--soft);color:var(--ink);font:500 .92em ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
-.page-footer{padding:8px 2px 0;color:var(--mut);font-size:12px}
+.page-footer{padding:8px 2px 0;color:var(--mut);font-size:12px}.page-footer a.admin-return{display:inline-flex;align-items:center;margin-bottom:8px;color:var(--accent);font-weight:650;text-decoration:none}.page-footer a.admin-return:hover{text-decoration:underline}
 .table-wrap{width:100%;overflow-x:auto}
 table{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}
 th{padding:0 8px 2px;text-align:left;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -129,7 +129,7 @@ tbody td:last-child{padding-right:8px}
 <div id="publish-status" class="status" role="status" aria-live="polite">Scegli un file o carica il catalogo esistente per visualizzarne il conteggio, poi premi Pubblica.</div>
 </section>
 </div>
-<footer class="page-footer">Il file Excel/CSV viene elaborato nel browser; i dati vengono inviati solo a Firebase quando premi Pubblica.</footer>
+<footer class="page-footer"><a class="admin-return" href="./amministrazione.html">← Pannello di amministrazione</a><br>Il file Excel/CSV viene elaborato nel browser; i dati vengono inviati solo a Firebase quando premi Pubblica.</footer>
 </main>
 <script type="module">
 import { initCatalogAdminUi } from "./firebase-catalog-admin-ui.js";
@@ -222,9 +222,9 @@ initCatalogAdminUi(function(user){
   button.setAttribute('aria-label',dark?'Attiva tema chiaro':'Attiva tema scuro');
   button.querySelector('.theme-icon').textContent=dark?'☀':'☾';
   button.querySelector('.theme-label').textContent=dark?'Tema chiaro':'Tema scuro';
-  if(save){try{localStorage.setItem('cartellini-theme',dark?'dark':'light')}catch(e){}}
+  if(save){try{localStorage.setItem('cartellinosmartpro-theme',dark?'dark':'light')}catch(e){}}
  }
- var saved='';try{saved=localStorage.getItem('cartellini-theme')||''}catch(e){}
+ var saved='';try{saved=localStorage.getItem('cartellinosmartpro-theme')||localStorage.getItem('cartellini-theme')||''}catch(e){}
  setTheme(saved==='dark',false);
  button.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')!=='dark',true)});
 })();

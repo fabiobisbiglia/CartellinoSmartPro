@@ -1,6 +1,6 @@
-/* Ponte QR MOBILE: usa palette e componenti già definiti in index.html. */
+/* Pairing PC-telefono del profilo PLUS; usa la palette e i componenti di index.html. */
 #mobile-bridge{margin:14px 0 0;padding:16px 18px;border:1px solid var(--olv);border-radius:20px;background:var(--fld);color:var(--on)}
-html:not([data-profile="qr-mobile"]) #mobile-bridge{display:none}
+html:not([data-profile="plus"]) #mobile-bridge{display:none}
 .bridge-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .bridge-heading h3{margin:0;font:700 17px/1.25 var(--fd)}
 .bridge-heading p{margin:5px 0 0;color:var(--onv);font-size:13px}

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef0f5">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Amministrazione · CartellinoSmartPro</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef0f5;
+      --surface: #ffffff;
+      --surface-alt: #f7f8fb;
+      --field: #e9ecf1;
+      --line: #d6dce3;
+      --ink: #1b232c;
+      --muted: #56606c;
+      --accent: #c00500;
+      --accent-on: #ffffff;
+      --accent-container: #ffdad4;
+      --accent-container-on: #410100;
+      --secondary: #dde5ee;
+      --secondary-on: #1a2733;
+      --positive: #1b6b3a;
+      --positive-container: #d3f0dc;
+      --negative: #ba1a1a;
+      --negative-container: #ffdad6;
+      --shadow: 0 4px 14px rgba(20,30,45,.12), 0 14px 36px rgba(20,30,45,.10);
+      --font: "Segoe UI Variable Text", "Segoe UI", Roboto, Arial, sans-serif;
+      --display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d131a;
+      --surface: #151f2a;
+      --surface-alt: #1b2632;
+      --field: #243242;
+      --line: #354352;
+      --ink: #e6ecf2;
+      --muted: #b0bcc8;
+      --accent: #ff8a80;
+      --accent-on: #3f0003;
+      --accent-container: #5d120f;
+      --accent-container-on: #ffdad4;
+      --secondary: #2f4153;
+      --secondary-on: #d5e3f1;
+      --positive: #9ce3b1;
+      --positive-container: #173627;
+      --negative: #ffb4ab;
+      --negative-container: #5f1d1d;
+      --shadow: 0 6px 16px rgba(0,0,0,.45), 0 14px 36px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--font); transition: background-color .2s ease, color .2s ease; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    .page { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 22px 0 28px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 750; text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 13px; background: var(--accent-container); color: var(--accent-container-on); font-size: 16px; font-weight: 850; }
+    .theme-toggle { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: var(--field); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--muted); background: var(--surface-alt); }
+    .theme-icon { color: var(--accent); font-size: 17px; line-height: 1; }
+    .intro { margin: 0 0 22px; }
+    .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: var(--display); font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -.025em; }
+    .lede { max-width: 720px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+    .card { margin: 0 0 16px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .section-title { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 17px; }
+    .section-mark { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-container); color: var(--accent-container-on); font-size: 14px; font-weight: 800; }
+    h2 { margin: 1px 0 3px; font-family: var(--display); font-size: 18px; line-height: 1.3; }
+    .section-title p { margin: 0; color: var(--muted); font-size: 13px; }
+    .auth-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .auth-fields input { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--ink); }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 56%, transparent); outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 17px; border: 0; border-radius: 999px; background: var(--secondary); color: var(--secondary-on); font-weight: 650; text-decoration: none; cursor: pointer; transition: transform .15s ease, filter .15s ease; }
+    .button:hover { filter: brightness(.96); }
+    .button:active { transform: scale(.985); }
+    .button.primary { background: var(--accent); color: var(--accent-on); }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    .status { display: flex; align-items: center; min-height: 46px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-alt); color: var(--muted); font-size: 13px; }
+    #admin-auth-status[data-kind="success"] { background: var(--positive-container); color: var(--positive); }
+    #admin-auth-status[data-kind="error"] { background: var(--negative-container); color: var(--negative); }
+    .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+    .signed-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .signed-in p { margin: 0; color: var(--muted); }
+    .signed-in strong { color: var(--ink); overflow-wrap: anywhere; }
+    #admin-workspace[hidden], #admin-login-form[hidden], #admin-signed-in[hidden] { display: none !important; }
+    .modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .module { display: flex; min-height: 225px; flex-direction: column; align-items: flex-start; padding: 21px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface-alt); }
+    .module-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 15px; background: var(--accent-container); color: var(--accent-container-on); }
+    .module-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .module h3 { margin: 0 0 7px; font-family: var(--display); font-size: 18px; }
+    .module p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .module .button { margin-top: auto; }
+    .arrow { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .notice { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding: 13px 15px; border-radius: 16px; background: var(--field); color: var(--muted); font-size: 12px; }
+    .notice strong { color: var(--ink); }
+    .notice-icon { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
+    .footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 5px 4px; color: var(--muted); font-size: 12px; }
+    .footer a { text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    @media (max-width: 680px) {
+      .page { width: min(100% - 24px, 1040px); padding-top: 15px; }
+      .topbar { margin-bottom: 22px; }
+      .card { padding: 17px 15px; border-radius: 20px; }
+      .modules { grid-template-columns: 1fr; }
+      .module { min-height: 0; padding: 18px; }
+      .auth-fields { grid-template-columns: 1fr; }
+      .actions .button { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Torna a CartellinoSmartPro"><span class="brand-mark" aria-hidden="true">CS</span><span>CartellinoSmartPro</span></a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Attiva tema scuro"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Tema scuro</span></button>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Area riservata</p>
+      <h1 id="page-title">Pannello di amministrazione</h1>
+      <p class="lede">Gestione centralizzata dei cataloghi condivisi con CartellinoSmartPro. Accedi con l’account amministratore verificato per aprire gli strumenti di aggiornamento.</p>
+    </section>
+
+    <section class="card" aria-labelledby="auth-heading">
+      <div class="section-title">
+        <span class="section-mark" aria-hidden="true">A</span>
+        <div><h2 id="auth-heading">Accesso amministratore</h2><p>Solo l’account autorizzato può modificare i cataloghi Firebase.</p></div>
+      </div>
+      <div id="admin-login-form">
+        <div class="auth-fields">
+          <div><label class="field-label" for="admin-email">Email</label><input id="admin-email" type="email" value="f.bisbiglia@ferlog.it" autocomplete="username" required></div>
+          <div><label class="field-label" for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required></div>
+        </div>
+        <div class="actions">
+          <button id="admin-sign-in" class="button primary" type="button">Accedi</button>
+          <button id="admin-register" class="button" type="button">Crea account admin</button>
+          <button id="admin-reset" class="button" type="button">Reimposta password</button>
+        </div>
+        <p class="hint">Al primo accesso crea l’account e verifica l’indirizzo email inviato da Firebase. La password non viene salvata nella pagina.</p>
+      </div>
+      <div id="admin-signed-in" class="signed-in" hidden>
+        <p>Sessione attiva: <strong id="admin-user-email"></strong></p>
+        <button id="admin-sign-out" class="button" type="button">Esci</button>
+      </div>
+      <div id="admin-auth-status" class="status" role="status" aria-live="polite">In attesa di accesso. La lettura pubblica dei cataloghi nell’app non richiede autenticazione.</div>
+    </section>
+
+    <section id="admin-workspace" class="card" aria-labelledby="catalog-heading" hidden>
+      <div class="section-title">
+        <span class="section-mark" aria-hidden="true">1</span>
+        <div><h2 id="catalog-heading">Cataloghi</h2><p>Scegli l’archivio da aggiornare. Le modifiche diventano condivise dopo la pubblicazione.</p></div>
+      </div>
+      <div class="modules">
+        <article class="module" aria-labelledby="materials-heading">
+          <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8"/></svg></span>
+          <h3 id="materials-heading">Anagrafica materiali</h3>
+          <p>Carica Excel o CSV, controlla il numero di righe e i duplicati, quindi pubblica il catalogo aggiornato su Firebase.</p>
+          <a class="button primary" href="./aggiorna_anagrafica.html">Apri aggiornamento anagrafica <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+        <article class="module" aria-labelledby="jobs-heading">
+          <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8"/></svg></span>
+          <h3 id="jobs-heading">Commesse</h3>
+          <p>Modifica codici e descrizioni, importa righe da Excel, riordina l’elenco e pubblica le commesse aggiornate.</p>
+          <a class="button primary" href="./aggiorna_commesse.html">Apri gestione commesse <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+      </div>
+      <div class="notice"><svg class="notice-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><strong>Prima di pubblicare:</strong> verifica conteggio e contenuto nell’apposita sezione. Gli strumenti salvano automaticamente una copia del catalogo precedente prima della sostituzione.</span></div>
+    </section>
+
+    <footer class="footer"><a href="./">← Torna a CartellinoSmartPro</a><span>Le autorizzazioni di scrittura restano applicate da Firebase.</span></footer>
+  </main>
+  <script type="module">
+    import { initCatalogAdminUi } from './firebase-catalog-admin-ui.js';
+    const workspace = document.getElementById('admin-workspace');
+    const authStatus = document.getElementById('admin-auth-status');
+    initCatalogAdminUi((user) => { workspace.hidden = !user; })
+      .catch((error) => {
+        authStatus.textContent = error && error.message ? error.message : 'Firebase Authentication non disponibile.';
+        authStatus.dataset.kind = 'error';
+      });
+  </script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function setTheme(dark, save) {
+        if (dark) root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        button.setAttribute('aria-label', dark ? 'Attiva tema chiaro' : 'Attiva tema scuro');
+        button.querySelector('.theme-icon').textContent = dark ? '☀' : '☾';
+        button.querySelector('.theme-label').textContent = dark ? 'Tema chiaro' : 'Tema scuro';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#0d131a' : '#eef0f5';
+        if (save) { try { localStorage.setItem('cartellinosmartpro-theme', dark ? 'dark' : 'light'); } catch (_) {} }
+      }
+      var saved = '';
+      try { saved = localStorage.getItem('cartellinosmartpro-theme') || localStorage.getItem('cartellini-theme') || ''; } catch (_) {}
+      setTheme(saved === 'dark', false);
+      button.addEventListener('click', function () { setTheme(root.getAttribute('data-theme') !== 'dark', true); });
+    })();
+  </script>
+</body>
+</html>

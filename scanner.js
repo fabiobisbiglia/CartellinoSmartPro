@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'cartellinosmartpro-qr-mobile-scans-v1';
+  const STORAGE_KEY = 'cartellinosmartpro-plus-scans-v1';
   const $ = (id) => document.getElementById(id);
   const video = $('camera-video');
   const videoFrame = $('video-frame');
@@ -76,7 +76,7 @@
 
   function exportObject() {
     return {
-      format: 'CartellinoSmartPro-QR-MOBILE-v1',
+      format: 'CartellinoSmartPro-PLUS-v1',
       scans: scans.map(({ material, job, location, payload }) => ({ material, job, location, payload }))
     };
   }
@@ -288,7 +288,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `cartellinosmart-qr-mobile-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `cartellinosmart-plus-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(link);
     link.click();
     link.remove();

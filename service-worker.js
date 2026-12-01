@@ -1,10 +1,13 @@
-/* CartellinoSmart Pro 3.4.1 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
+/* CartellinoSmart Pro 3.4.3 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
 'use strict';
 
-const CACHE_NAME = 'cartellinosmartpro-3.4.1-firebase-catalogs';
+const CACHE_NAME = 'cartellinosmartpro-3.4.3-global-admin-plus';
 const APP_SHELL = [
   './',
   './index.html',
+  './amministrazione.html',
+  './firebase-catalog-admin.js',
+  './firebase-catalog-admin-ui.js',
   './qrcode-generator.js',
   './scanner.html',
   './scanner.css',
