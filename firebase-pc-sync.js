@@ -2,20 +2,34 @@ import { FIREBASE_CONFIG, loadFirebaseModules } from './firebase-config.js';
 
 const $ = (id) => document.getElementById(id);
 const APP_NAME = 'CartellinoSmartProProvaBridgePC';
+const MANUAL_CODE_TTL_MS = 3 * 60 * 1000;
+const MANUAL_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const sessionStart = $('pc-sync-start');
 const sessionClose = $('pc-sync-close');
 const sessionStatus = $('pc-sync-status');
 const invitePanel = $('pc-sync-invite');
 const inviteQr = $('pc-sync-qr');
-const inviteUrl = $('pc-sync-link');
-const copyButton = $('pc-sync-copy');
+const manualCodeLabel = $('pc-sync-code');
+const manualCodeExpiry = $('pc-sync-code-expiry');
+const manualCodeRenew = $('pc-sync-code-renew');
 let activeSession = null;
 let modulesPromise = null;
+let renewingCode = false;
 
 function randomHex(byteCount) {
   const bytes = new Uint8Array(byteCount);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function randomManualCode() {
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => MANUAL_CODE_ALPHABET[byte & 31]).join('');
+}
+
+function formatManualCode(code) {
+  return `${code.slice(0, 5)}-${code.slice(5)}`;
 }
 
 function setStatus(message, kind = '') {
@@ -38,6 +52,47 @@ async function firebaseContext() {
   return { auth, user: userAuth.currentUser, db: database.getDatabase(app), database };
 }
 
+async function createManualCode(state, secret, expiresAt) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = randomManualCode();
+    const ref = state.database.ref(state.db, `pairingCodes/${code}`);
+    const value = { room: state.id, secret, ownerUid: state.user.uid, expiresAt };
+    const result = await state.database.runTransaction(
+      ref,
+      (current) => current === null ? value : undefined,
+      { applyLocally: false }
+    );
+    if (!result.committed) continue;
+    try {
+      await state.database.onDisconnect(ref).remove();
+    } catch (error) {
+      await state.database.remove(ref).catch(() => {});
+      throw error;
+    }
+    return { code, ref };
+  }
+  throw new Error('Non riesco a generare un codice temporaneo univoco.');
+}
+
+function updateManualCodeCountdown() {
+  if (!activeSession || !manualCodeExpiry) return;
+  const secondsLeft = Math.max(0, Math.ceil((activeSession.manualCodeExpiresAt - Date.now()) / 1000));
+  if (secondsLeft === 0) {
+    manualCodeExpiry.textContent = 'Codice scaduto: genera un nuovo codice';
+    return;
+  }
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = String(secondsLeft % 60).padStart(2, '0');
+  manualCodeExpiry.textContent = `Scade tra ${minutes}:${seconds}`;
+}
+
+function showInvitation(url, state) {
+  inviteQr.innerHTML = invitationSvg(url);
+  manualCodeLabel.textContent = formatManualCode(state.manualCode);
+  invitePanel.hidden = false;
+  updateManualCodeCountdown();
+}
+
 function invitationSvg(text) {
   if (typeof window.qrcode !== 'function') throw new Error('La libreria QR non è disponibile.');
   const qr = window.qrcode(0, 'M');
@@ -53,12 +108,6 @@ function invitationSvg(text) {
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" role="img" aria-label="QR per abbinare il telefono al PC" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${cells.join('')}" fill="#000"/></svg>`;
-}
-
-function showInvitation(url) {
-  inviteQr.innerHTML = invitationSvg(url);
-  inviteUrl.value = url;
-  invitePanel.hidden = false;
 }
 
 function findEmptyRow() {
@@ -102,7 +151,7 @@ async function acceptPairRequest(snapshot, state) {
     await state.database.remove(snapshot.ref);
     setStatus('Telefono abbinato. Le scansioni compariranno qui come righe modificabili; la stampa resta manuale.', 'success');
   } catch (_) {
-    setStatus('Non è riuscito l’abbinamento del telefono. Verifica la connessione e riapri il QR di questa sessione.', 'error');
+    setStatus('Non è riuscito l’abbinamento del telefono. Verifica la connessione e riapri il QR o usa un codice ancora valido.', 'error');
   }
 }
 
@@ -110,21 +159,38 @@ async function openSession() {
   if (activeSession) return;
   sessionStart.disabled = true;
   setStatus('Accesso sicuro al servizio e apertura della sessione temporanea…');
+  let pendingState = null;
   try {
     const { user, db, database } = await firebaseContext();
     const id = randomHex(16);
     const pairCode = randomHex(24);
+    const manualPairCode = randomHex(24);
+    const manualCodeExpiresAt = Date.now() + MANUAL_CODE_TTL_MS;
     const rootRef = database.ref(db, `sessions/${id}`);
     const metaRef = database.ref(db, `sessions/${id}/meta`);
     const pairUrl = new URL('./scanner.html', window.location.href);
     pairUrl.searchParams.set('room', id);
     pairUrl.searchParams.set('secret', pairCode);
-    const state = { id, user, db, database, rootRef, pairCode, imported: new Set(), importCount: 0, unsubscribeRequests: null, unsubscribeScans: null };
+    const state = {
+      id, user, db, database, rootRef, metaRef, pairCode, manualPairCode, manualCodeExpiresAt,
+      manualCode: '', manualCodeRef: null, imported: new Set(), importCount: 0,
+      unsubscribeRequests: null, unsubscribeScans: null
+    };
+    pendingState = state;
 
-    await database.set(metaRef, { ownerUid: user.uid, pairCode, createdAt: database.serverTimestamp() });
+    await database.set(metaRef, {
+      ownerUid: user.uid,
+      pairCode,
+      manualPairCode,
+      manualCodeExpiresAt,
+      createdAt: database.serverTimestamp()
+    });
     await database.onDisconnect(rootRef).remove();
+    const code = await createManualCode(state, manualPairCode, manualCodeExpiresAt);
+    state.manualCode = code.code;
+    state.manualCodeRef = code.ref;
     activeSession = state;
-    showInvitation(pairUrl.href);
+    showInvitation(pairUrl.href, state);
     state.unsubscribeRequests = database.onChildAdded(
       database.ref(db, `sessions/${id}/requests`),
       (snapshot) => acceptPairRequest(snapshot, state),
@@ -136,12 +202,66 @@ async function openSession() {
       () => setStatus('Connessione interrotta. Le scansioni non ancora importate verranno eliminate quando la sessione si chiude.', 'warning')
     );
     sessionClose.disabled = false;
-    setStatus('Sessione attiva. Dal telefono usa la fotocamera del dispositivo per aprire il QR qui sotto.', 'success');
+    setStatus('Sessione attiva. Scansiona il QR oppure digita il codice temporaneo sul telefono; scade dopo 3 minuti e puoi rigenerarlo qui.', 'success');
   } catch (error) {
+    if (pendingState) {
+      if (pendingState.manualCodeRef) {
+        await databaseCancelAndRemove(pendingState, pendingState.manualCodeRef);
+      }
+      await pendingState.database.onDisconnect(pendingState.rootRef).cancel().catch(() => {});
+      await pendingState.database.remove(pendingState.rootRef).catch(() => {});
+      if (pendingState.unsubscribeRequests) pendingState.unsubscribeRequests();
+      if (pendingState.unsubscribeScans) pendingState.unsubscribeScans();
+    }
+    activeSession = null;
+    invitePanel.hidden = true;
     sessionStart.disabled = false;
+    sessionClose.disabled = true;
     setStatus(error && error.code === 'PERMISSION_DENIED'
-      ? 'Firebase ha negato l’accesso. Verifica le regole del database e l’autenticazione anonima.'
+      ? 'Firebase ha negato l’accesso. Verifica le regole aggiornate del database e l’autenticazione anonima.'
       : 'Impossibile aprire la sessione. Verifica la connessione Internet e riprova.', 'error');
+  }
+}
+
+async function databaseCancelAndRemove(state, ref) {
+  await state.database.onDisconnect(ref).cancel().catch(() => {});
+  await state.database.remove(ref).catch(() => {});
+}
+
+async function renewManualCode() {
+  const state = activeSession;
+  if (!state || renewingCode) return;
+  renewingCode = true;
+  manualCodeRenew.disabled = true;
+  sessionClose.disabled = true;
+  setStatus('Genero un nuovo codice temporaneo…');
+  const previous = { code: state.manualCode, ref: state.manualCodeRef, secret: state.manualPairCode, expiresAt: state.manualCodeExpiresAt };
+  const nextSecret = randomHex(24);
+  const nextExpiresAt = Date.now() + MANUAL_CODE_TTL_MS;
+  try {
+    await state.database.update(state.metaRef, {
+      manualPairCode: nextSecret,
+      manualCodeExpiresAt: nextExpiresAt
+    });
+    const next = await createManualCode(state, nextSecret, nextExpiresAt);
+    state.manualCode = next.code;
+    state.manualCodeRef = next.ref;
+    state.manualPairCode = nextSecret;
+    state.manualCodeExpiresAt = nextExpiresAt;
+    manualCodeLabel.textContent = formatManualCode(next.code);
+    updateManualCodeCountdown();
+    if (previous.ref) await databaseCancelAndRemove(state, previous.ref);
+    setStatus('Nuovo codice attivo per 3 minuti. Il QR continua a funzionare fino alla chiusura della sessione.', 'success');
+  } catch (_) {
+    await state.database.update(state.metaRef, {
+      manualPairCode: previous.secret,
+      manualCodeExpiresAt: previous.expiresAt
+    }).catch(() => {});
+    setStatus('Non riesco a rigenerare il codice. La sessione e il QR restano attivi; riprova tra poco.', 'error');
+  } finally {
+    renewingCode = false;
+    manualCodeRenew.disabled = false;
+    if (activeSession === state) sessionClose.disabled = false;
   }
 }
 
@@ -151,6 +271,7 @@ async function closeSession() {
   sessionClose.disabled = true;
   setStatus('Chiusura sessione e cancellazione delle scansioni temporanee…');
   try {
+    if (state.manualCodeRef) await databaseCancelAndRemove(state, state.manualCodeRef);
     await state.database.remove(state.rootRef);
     await state.database.onDisconnect(state.rootRef).cancel().catch(() => {});
     if (state.unsubscribeRequests) state.unsubscribeRequests();
@@ -158,7 +279,7 @@ async function closeSession() {
     activeSession = null;
     invitePanel.hidden = true;
     inviteQr.replaceChildren();
-    inviteUrl.value = '';
+    manualCodeLabel.textContent = '—';
     sessionClose.disabled = true;
     sessionStart.disabled = false;
     setStatus('Sessione chiusa. Le scansioni rimaste nel database sono state eliminate.', 'success');
@@ -170,14 +291,5 @@ async function closeSession() {
 
 sessionStart.addEventListener('click', openSession);
 sessionClose.addEventListener('click', closeSession);
-copyButton.addEventListener('click', async () => {
-  if (!inviteUrl.value) return;
-  try {
-    await navigator.clipboard.writeText(inviteUrl.value);
-    setStatus('Link di abbinamento copiato. Condividilo solo con l’operatore del telefono.', 'success');
-  } catch (_) {
-    inviteUrl.focus();
-    inviteUrl.select();
-    setStatus('Seleziona e copia il link di abbinamento. Condividilo solo con l’operatore del telefono.', 'warning');
-  }
-});
+manualCodeRenew.addEventListener('click', renewManualCode);
+setInterval(updateManualCodeCountdown, 1000);

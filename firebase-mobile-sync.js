@@ -4,7 +4,7 @@ const APP_NAME = 'CartellinoSmartProProvaBridgeMobile';
 const STORAGE_KEY = 'cartellinosmartpro-mobile-pair-v1';
 const $ = (id) => document.getElementById(id);
 const statusBox = $('sync-status');
-const linkInput = $('sync-link');
+const codeInput = $('sync-code');
 const connectButton = $('sync-connect');
 const retryButton = $('sync-retry');
 const disconnectButton = $('sync-disconnect');
@@ -12,6 +12,7 @@ const uploadButton = $('sync-upload-pending');
 let modulesPromise = null;
 let active = null;
 let connecting = false;
+let resolvingCode = false;
 const queued = new Map();
 
 function setStatus(message, kind = '') {
@@ -62,6 +63,28 @@ function parseInvite(value) {
   return { room, secret };
 }
 
+function normalizeManualCode(value) {
+  const code = String(value || '').replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$/.test(code)) {
+    throw new Error('Inserisci il codice di 10 caratteri mostrato sul PC, nel formato AAAAA-AAAAA.');
+  }
+  return code;
+}
+
+async function lookupManualCode(value) {
+  const code = normalizeManualCode(value);
+  const { db, database } = await firebaseContext();
+  const snapshot = await database.get(database.ref(db, `pairingCodes/${code}`));
+  const invitation = snapshot.val();
+  if (!invitation || !/^[a-f0-9]{32}$/.test(invitation.room || '') || !/^[a-f0-9]{48}$/.test(invitation.secret || '')) {
+    throw new Error('Codice non valido o scaduto. Controlla quello mostrato sul PC oppure rigeneralo.');
+  }
+  if (!Number.isFinite(invitation.expiresAt) || invitation.expiresAt <= Date.now()) {
+    throw new Error('Il codice è scaduto. Generane uno nuovo dal PC e riprova.');
+  }
+  return { room: invitation.room, secret: invitation.secret };
+}
+
 function currentScans() {
   return window.CartellinoScanner ? window.CartellinoScanner.list() : [];
 }
@@ -77,7 +100,7 @@ function refreshActions() {
   uploadButton.textContent = pending > 0 ? `Invia ${pending} ${pending === 1 ? 'scansione già raccolta' : 'scansioni già raccolte'}` : 'Nessuna scansione in attesa';
   disconnectButton.disabled = !active;
   retryButton.hidden = !active || active.paired;
-  connectButton.disabled = connecting;
+  connectButton.disabled = connecting || resolvingCode;
 }
 
 async function sendOne(record) {
@@ -208,13 +231,27 @@ window.CartellinoMobileSync = {
   currentSessionId: () => active && active.paired ? active.room : null
 };
 
-connectButton.addEventListener('click', () => {
+connectButton.addEventListener('click', async () => {
+  if (connecting || resolvingCode) return;
+  let code;
   try {
-    const { room, secret } = parseInvite(linkInput.value.trim());
-    linkInput.value = '';
-    joinSession(room, secret);
+    code = normalizeManualCode(codeInput.value);
   } catch (error) {
     setStatus(error.message, 'error');
+    return;
+  }
+  resolvingCode = true;
+  setStatus('Verifico il codice temporaneo…');
+  refreshActions();
+  try {
+    const invitation = await lookupManualCode(code);
+    codeInput.value = '';
+    await joinSession(invitation.room, invitation.secret);
+  } catch (error) {
+    setStatus(error && error.message ? error.message : 'Codice non valido o scaduto. Controlla quello mostrato sul PC.', 'error');
+  } finally {
+    resolvingCode = false;
+    refreshActions();
   }
 });
 retryButton.addEventListener('click', () => {
