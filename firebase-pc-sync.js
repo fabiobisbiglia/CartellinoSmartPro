@@ -43,20 +43,25 @@ function loadModulesOnce() {
   return modulesPromise;
 }
 
-async function firebaseContext() {
+async function firebaseContext(setDiagnosticStage = () => {}) {
+  setDiagnosticStage('Caricamento dei moduli Firebase');
   const { app: appSdk, auth, database } = await loadModulesOnce();
   const app = appSdk.getApps().find((candidate) => candidate.name === APP_NAME)
     || appSdk.initializeApp(FIREBASE_CONFIG, APP_NAME);
   const userAuth = auth.getAuth(app);
-  if (!userAuth.currentUser) await auth.signInAnonymously(userAuth);
+  if (!userAuth.currentUser) {
+    setDiagnosticStage('Autenticazione anonima Firebase');
+    await auth.signInAnonymously(userAuth);
+  }
   return { auth, user: userAuth.currentUser, db: database.getDatabase(app), database };
 }
 
-async function createManualCode(state, secret, expiresAt) {
+async function createManualCode(state, secret, expiresAt, setDiagnosticStage = () => {}) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const code = randomManualCode();
     const ref = state.database.ref(state.db, `pairingCodes/${code}`);
     const value = { room: state.id, secret, ownerUid: state.user.uid, expiresAt };
+    setDiagnosticStage('Creazione del codice manuale');
     const result = await state.database.runTransaction(
       ref,
       (current) => current === null ? value : undefined,
@@ -64,6 +69,7 @@ async function createManualCode(state, secret, expiresAt) {
     );
     if (!result.committed) continue;
     try {
+      setDiagnosticStage('Registrazione della pulizia automatica del codice');
       await state.database.onDisconnect(ref).remove();
     } catch (error) {
       await state.database.remove(ref).catch(() => {});
@@ -160,8 +166,11 @@ async function openSession() {
   sessionStart.disabled = true;
   setStatus('Accesso sicuro al servizio e apertura della sessione temporanea…');
   let pendingState = null;
+  let diagnosticStage = 'Inizializzazione Firebase';
   try {
-    const { user, db, database } = await firebaseContext();
+    const { user, db, database } = await firebaseContext((stage) => {
+      diagnosticStage = stage;
+    });
     const id = randomHex(16);
     const pairCode = randomHex(24);
     const manualPairCode = randomHex(24);
@@ -178,6 +187,7 @@ async function openSession() {
     };
     pendingState = state;
 
+    diagnosticStage = 'Scrittura dei metadati della sessione';
     await database.set(metaRef, {
       ownerUid: user.uid,
       pairCode,
@@ -185,17 +195,22 @@ async function openSession() {
       manualCodeExpiresAt,
       createdAt: database.serverTimestamp()
     });
+    diagnosticStage = 'Registrazione della pulizia automatica della sessione';
     await database.onDisconnect(rootRef).remove();
-    const code = await createManualCode(state, manualPairCode, manualCodeExpiresAt);
+    const code = await createManualCode(state, manualPairCode, manualCodeExpiresAt, (stage) => {
+      diagnosticStage = stage;
+    });
     state.manualCode = code.code;
     state.manualCodeRef = code.ref;
     activeSession = state;
     showInvitation(pairUrl.href, state);
+    diagnosticStage = 'Attivazione dell’ascolto delle richieste di abbinamento';
     state.unsubscribeRequests = database.onChildAdded(
       database.ref(db, `sessions/${id}/requests`),
       (snapshot) => acceptPairRequest(snapshot, state),
       () => setStatus('Permesso o collegamento non valido nella coda di abbinamento.', 'error')
     );
+    diagnosticStage = 'Attivazione dell’ascolto delle scansioni';
     state.unsubscribeScans = database.onChildAdded(
       database.ref(db, `sessions/${id}/scans`),
       (snapshot) => importScan(snapshot, state),
@@ -217,9 +232,11 @@ async function openSession() {
     invitePanel.hidden = true;
     sessionStart.disabled = false;
     sessionClose.disabled = true;
-    setStatus(error && error.code === 'PERMISSION_DENIED'
-      ? 'Firebase ha negato l’accesso. Verifica le regole aggiornate del database e l’autenticazione anonima.'
-      : 'Impossibile aprire la sessione. Verifica la connessione Internet e riprova.', 'error');
+    const errorCode = typeof error?.code === 'string' ? error.code : 'UNKNOWN';
+    console.error('[CartellinoSmartPro pairing diagnostic]', { stage: diagnosticStage, code: errorCode });
+    setStatus(errorCode === 'PERMISSION_DENIED'
+      ? `Firebase ha negato l’accesso durante: ${diagnosticStage} (${errorCode}).`
+      : `Errore durante: ${diagnosticStage} (${errorCode}). Verifica la connessione Internet e riprova.`, 'error');
   }
 }
 
