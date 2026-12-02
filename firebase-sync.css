@@ -1,10 +1,11 @@
 /* Pairing PC-telefono del profilo PLUS; usa la palette e i componenti di index.html. */
-#mobile-bridge{min-width:0;margin:0 0 18px;padding:14px 18px 16px 22px;border:0;border-radius:28px;background:var(--sc);color:var(--onsc);box-shadow:var(--e1)}
+#mobile-bridge{min-width:0;margin:0 0 18px;padding:14px 18px 16px 22px;border:0;border-radius:28px;background:var(--sc);color:var(--onsc);box-shadow:none}
 html:not([data-profile="plus"]) #mobile-bridge{display:none}
 .bridge-heading{justify-content:space-between}
 .bridge-content[hidden]{display:none}
 .bridge-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .bridge-status{margin:10px 0 0;padding:10px 13px;border-radius:14px;background:var(--card);color:var(--onv);font-size:13px}
+.bridge-status:empty{display:none}
 .bridge-status[data-kind="success"]{background:var(--okc);color:var(--onokc)}
 .bridge-status[data-kind="warning"]{background:var(--tc);color:var(--ontc)}
 .bridge-status[data-kind="error"]{background:var(--ec);color:var(--onec)}

@@ -158,7 +158,7 @@ kbd{padding:1px 6px;border-radius:6px;background:var(--card);font:600 12px var(-
 .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 #anag,.list-count{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--fld);color:var(--onv);font:500 12.5px var(--font)}
 .list-count{background:var(--pc);color:var(--onpc);font-weight:700}
-.card-tools{display:flex;gap:8px}.card-hint{max-width:110ch;margin:16px 0 0}
+.card-tools{display:flex;gap:8px}.card-hint{max-width:none;margin:16px 0 0}
 #rows{display:grid;gap:10px;margin-top:16px}
 /* riga cartellino: 2 livelli (campi + descrizione/azioni) */
 .rw{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px 12px 14px;border-radius:20px;background:var(--row);border:1px solid var(--olv);transition:border-color .2s,box-shadow .2s,background .2s}
@@ -354,8 +354,8 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
 .action-start>.btn{flex:none;white-space:nowrap}
 .action-start .card-tools{display:flex;align-items:center;gap:8px;min-width:0}
 .action-start .card-tools>.btn{white-space:nowrap}
-.bridge-title{display:flex;align-items:center;gap:10px;flex:1;margin:0;font:700 16px/1.2 var(--fd)}
-.bridge-title .ic{color:var(--p)}
+.bridge-title{flex:1;margin:0}
+.bridge-title .ic{width:20px;height:20px;color:var(--p)}
 .bridge-intro{margin:8px 0 0;color:var(--onv);font-size:13px}
 .profile-dialog{width:min(1080px,100%)}
 .profile-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -432,13 +432,13 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
    <ol class="guide-steps"><li><b>01</b><span><strong>Inserisci i materiali</strong><br>Scrivi il codice e scegli il risultato suggerito, oppure incolla un elenco con il pulsante nella barra in basso.</span></li>
     <li><b>02</b><span><strong>Completa se serve</strong><br>Le commesse si cercano per codice o descrizione. Quantità, commessa e ubicazione sono facoltative.</span></li>
     <li><b>03</b><span><strong>Controlla e stampa</strong><br>Verifica il riepilogo e l’anteprima prima di confermare la stampa A4.</span></li></ol>
-   <div class="guide-note">Premi <kbd>TAB</kbd> per passare da un campo all’altro. Premi <kbd>INVIO</kbd> per passare al cartellino successivo.<br>I materiali e le commesse recenti restano disponibili solo finché la pagina è aperta.</div>
+   <div class="guide-note">Premi <kbd>TAB</kbd> per passare da un campo all’altro. Premi <kbd>INVIO</kbd> per passare al cartellino successivo. I materiali e le commesse recenti restano disponibili solo finché la pagina è aperta.</div>
   </div>
  </div>
  <section class="panel" id="mobile-bridge" aria-labelledby="mobile-bridge-title">
-   <div class="section-head bridge-heading"><h3 class="bridge-title" id="mobile-bridge-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Collegamento al telefono</h3><button type="button" class="section-toggle" id="bridge-toggle" aria-controls="mobile-bridge-content" aria-expanded="false" aria-label="Apri collegamento telefono" title="Apri collegamento telefono"></button></div>
+   <div class="section-head bridge-heading"><h2 class="bridge-title" id="mobile-bridge-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Collegamento al telefono</h2><button type="button" class="section-toggle" id="bridge-toggle" aria-controls="mobile-bridge-content" aria-expanded="false" aria-label="Apri collegamento telefono" title="Apri collegamento telefono"></button></div>
   <div id="mobile-bridge-content" class="bridge-content">
-   <div class="bridge-intro">Apri una sessione temporanea per trasferire al PC le scansioni dei cartellini con QR PLUS.</div>
+   <div class="bridge-intro">Apri una sessione temporanea per trasferire al PC le scansioni dei cartellini effettuate dal telefono.</div>
    <div class="bridge-actions"><button type="button" class="btn main" id="pc-sync-start">Apri sessione</button><button type="button" class="btn" id="pc-sync-close" disabled>Chiudi sessione</button></div>
    <div id="pc-sync-status" class="bridge-status" role="status" aria-live="polite"></div>
    <div id="pc-sync-invite" class="bridge-invite" hidden>
@@ -451,7 +451,7 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
   <div class="card-head">
    <div class="card-title"><span class="title-badge">__tag__</span><div><h2>Cartellini da stampare</h2><div class="card-meta"><div id="anag" class="small" aria-live="polite"></div><span id="list-count" class="list-count" aria-live="polite">0 cartellini in elenco</span></div></div></div>
   </div>
-  <div class="small card-hint">Scrivi il codice materiale: descrizione e stock compaiono da soli. Scegli quante copie stampare per ogni cartellino. Quantità, commessa e ubicazione sono facoltative (si possono scrivere a matita). <br>Il foglio viene completato con cartellini vuoti, da compilare a mano.</div>
+  <div class="small card-hint">Scrivi il codice materiale: descrizione e stock compaiono da soli. Scegli quante copie stampare per ogni cartellino. Quantità, commessa e ubicazione sono facoltative (si possono scrivere a matita). Il foglio viene completato con cartellini vuoti, da compilare a mano.</div>
   <div id="rows"></div>
   <div class="action-bar">
    <div class="action-start"><button class="btn lg" id="add">__plus__ Aggiungi cartellino</button><div class="card-tools" aria-label="Comandi elenco cartellini"><button class="btn" id="bulk">__list__ Incolla elenco codici</button><button class="btn text neg" id="clear">__trash__ Svuota tutto</button></div></div>
@@ -465,7 +465,7 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
   <input type="file" id="file" accept=".xlsx,.xls,.csv">
  </div>
 </div>
-<section class="preview-panel" id="preview-panel"><div class="small preview-note" id="preview-note">Anteprima. In stampa scegliere A4 verticale, margini "Nessuno", scala 100%. I cartellini sono centrati e separati nei quattro quadranti.</div>
+<section class="preview-panel" id="preview-panel"><div class="small preview-note" id="preview-note">In stampa scegliere A4 verticale, margini "Nessuno", scala 100%. Le linee tratteggiate indicano dove ritagliare.</div>
  <div id="pv" aria-label="Foglio A4 di anteprima"></div></section>
 <div class="panel" id="sgbox">
  <div class="section-head"><h2>__flag__ Segnala un problema su un codice</h2><button type="button" class="section-toggle" id="report-toggle" aria-controls="sg-content" aria-expanded="true" aria-label="Chiudi segnalazione" title="Chiudi segnalazione"></button></div>
@@ -1128,9 +1128,9 @@ The complete license text is included as SheetJS-Apache-2.0.txt.
  var current=document.getElementById('profile-current'),note=document.getElementById('preview-note'),cancel=document.getElementById('profile-cancel');
  var plusHeader=document.getElementById('profile-plus-switch'),maxiHeader=document.getElementById('profile-maxi-switch');
  var notes={
-  classic:'Anteprima CLASSIC. In stampa scegliere A4 verticale, margini "Nessuno", scala 100%. Le linee tratteggiate indicano dove ritagliare.',
-  plus:'Anteprima PLUS. Cartellino standard 84 × 120 mm con QR Code stampato da 15 mm al posto della E; stampa A4 verticale, margini "Nessuno", scala 100%. Il pairing PC-telefono è disponibile solo in questo profilo.',
-  maxi:'Anteprima MAXI. Quattro cartellini grandi e separati, centrati nei quadranti del foglio A4; stampa A4 verticale, margini "Nessuno", scala 100%.'
+  classic:'In stampa scegliere A4 verticale, margini "Nessuno", scala 100%. Le linee tratteggiate indicano dove ritagliare.',
+  plus:'In stampa scegliere A4 verticale, margini "Nessuno", scala 100%. Le linee tratteggiate indicano dove ritagliare.',
+  maxi:'In stampa scegliere A4 verticale, margini "Nessuno", scala 100%.'
  };
  function closePicker(){root.removeAttribute('data-profile-chooser');btn.focus()}
  function applyProfile(mode,save,preservePicker,focusTarget){
