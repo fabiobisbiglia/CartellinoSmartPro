@@ -3,6 +3,7 @@ import { FIREBASE_CONFIG, loadFirebaseModules } from './firebase-config.js';
 const $ = (id) => document.getElementById(id);
 const APP_NAME = 'CartellinoSmartProProvaBridgePC';
 const MANUAL_CODE_TTL_MS = 3 * 60 * 1000;
+const SERVER_TIME_MARGIN_MS = 10 * 1000;
 const MANUAL_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const sessionStart = $('pc-sync-start');
 const sessionClose = $('pc-sync-close');
@@ -56,6 +57,19 @@ async function firebaseContext(setDiagnosticStage = () => {}) {
   return { auth, user: userAuth.currentUser, db: database.getDatabase(app), database };
 }
 
+async function readServerTimestamp(state, writeProbe = false) {
+  if (writeProbe) {
+    await state.database.update(state.metaRef, {
+      serverTimeProbe: state.database.serverTimestamp()
+    });
+  }
+  const snapshot = await state.database.get(state.metaRef);
+  const serverNow = snapshot.child('serverTimeProbe').val();
+  if (!Number.isFinite(serverNow)) throw new Error('Firebase non ha restituito un timestamp server valido.');
+  state.serverTimeOffset = serverNow - Date.now();
+  return serverNow;
+}
+
 async function createManualCode(state, secret, expiresAt, setDiagnosticStage = () => {}) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const code = randomManualCode();
@@ -82,7 +96,8 @@ async function createManualCode(state, secret, expiresAt, setDiagnosticStage = (
 
 function updateManualCodeCountdown() {
   if (!activeSession || !manualCodeExpiry) return;
-  const secondsLeft = Math.max(0, Math.ceil((activeSession.manualCodeExpiresAt - Date.now()) / 1000));
+  const serverNow = Date.now() + (activeSession.serverTimeOffset || 0);
+  const secondsLeft = Math.max(0, Math.ceil((activeSession.manualCodeExpiresAt - serverNow) / 1000));
   if (secondsLeft === 0) {
     manualCodeExpiry.textContent = 'Codice scaduto: genera un nuovo codice';
     return;
@@ -174,14 +189,14 @@ async function openSession() {
     const id = randomHex(16);
     const pairCode = randomHex(24);
     const manualPairCode = randomHex(24);
-    const manualCodeExpiresAt = Date.now() + MANUAL_CODE_TTL_MS;
     const rootRef = database.ref(db, `sessions/${id}`);
     const metaRef = database.ref(db, `sessions/${id}/meta`);
     const pairUrl = new URL('./scanner.html', window.location.href);
     pairUrl.searchParams.set('room', id);
     pairUrl.searchParams.set('secret', pairCode);
     const state = {
-      id, user, db, database, rootRef, metaRef, pairCode, manualPairCode, manualCodeExpiresAt,
+      id, user, db, database, rootRef, metaRef, pairCode, manualPairCode,
+      manualCodeExpiresAt: 0, serverTimeOffset: 0,
       manualCode: '', manualCodeRef: null, imported: new Set(), importCount: 0,
       unsubscribeRequests: null, unsubscribeScans: null
     };
@@ -191,10 +206,15 @@ async function openSession() {
     await database.set(metaRef, {
       ownerUid: user.uid,
       pairCode,
-      manualPairCode,
-      manualCodeExpiresAt,
-      createdAt: database.serverTimestamp()
+      createdAt: database.serverTimestamp(),
+      serverTimeProbe: database.serverTimestamp()
     });
+    diagnosticStage = 'Lettura dell’ora server Firebase';
+    const serverNow = await readServerTimestamp(state);
+    const manualCodeExpiresAt = serverNow + MANUAL_CODE_TTL_MS - SERVER_TIME_MARGIN_MS;
+    state.manualCodeExpiresAt = manualCodeExpiresAt;
+    diagnosticStage = 'Impostazione della scadenza del codice manuale';
+    await database.update(metaRef, { manualPairCode, manualCodeExpiresAt });
     diagnosticStage = 'Registrazione della pulizia automatica della sessione';
     await database.onDisconnect(rootRef).remove();
     const code = await createManualCode(state, manualPairCode, manualCodeExpiresAt, (stage) => {
@@ -217,7 +237,7 @@ async function openSession() {
       () => setStatus('Connessione interrotta. Le scansioni non ancora importate verranno eliminate quando la sessione si chiude.', 'warning')
     );
     sessionClose.disabled = false;
-    setStatus('Sessione attiva. Scansiona il QR oppure digita il codice temporaneo sul telefono; scade dopo 3 minuti e puoi rigenerarlo qui.', 'success');
+    setStatus('Sessione attiva. Scansiona il QR oppure digita il codice temporaneo sul telefono; scade entro 3 minuti e puoi rigenerarlo qui.', 'success');
   } catch (error) {
     if (pendingState) {
       if (pendingState.manualCodeRef) {
@@ -254,8 +274,9 @@ async function renewManualCode() {
   setStatus('Genero un nuovo codice temporaneo…');
   const previous = { code: state.manualCode, ref: state.manualCodeRef, secret: state.manualPairCode, expiresAt: state.manualCodeExpiresAt };
   const nextSecret = randomHex(24);
-  const nextExpiresAt = Date.now() + MANUAL_CODE_TTL_MS;
   try {
+    const serverNow = await readServerTimestamp(state, true);
+    const nextExpiresAt = serverNow + MANUAL_CODE_TTL_MS - SERVER_TIME_MARGIN_MS;
     await state.database.update(state.metaRef, {
       manualPairCode: nextSecret,
       manualCodeExpiresAt: nextExpiresAt
@@ -268,7 +289,7 @@ async function renewManualCode() {
     manualCodeLabel.textContent = formatManualCode(next.code);
     updateManualCodeCountdown();
     if (previous.ref) await databaseCancelAndRemove(state, previous.ref);
-    setStatus('Nuovo codice attivo per 3 minuti. Il QR continua a funzionare fino alla chiusura della sessione.', 'success');
+    setStatus('Nuovo codice attivo per meno di 3 minuti. Il QR continua a funzionare fino alla chiusura della sessione.', 'success');
   } catch (_) {
     await state.database.update(state.metaRef, {
       manualPairCode: previous.secret,
