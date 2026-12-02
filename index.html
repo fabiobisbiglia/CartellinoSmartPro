@@ -97,7 +97,7 @@ html[data-profile="plus"] .ib.force-e-toggle{display:none}
 --e1:0 1px 2px rgba(20,30,45,.08),0 2px 10px rgba(20,30,45,.06);--e3:0 4px 14px rgba(20,30,45,.14),0 14px 36px rgba(20,30,45,.14)}
 html[data-theme=dark]{color-scheme:dark;--bg:#0d131a;--card:#151f2a;--row:#1b2632;--fld:#243242;--fldh:#2b3b4d;--fldf:#0f1822;--bar:rgba(27,38,50,.94);--ol:#7f8d9c;--olv:#354352;--on:#e6ecf2;--onv:#b0bcc8;
 --p:#ff8a80;--onp:#3f0003;--pc:#5d120f;--onpc:#ffdad4;--sc:#2f4153;--onsc:#d5e3f1;--tc:#4a3f1c;--ontc:#f2e2b4;--e:#ffb4ab;--ec:#5f1d1d;--onec:#ffdad6;--ok:#9ce3b1;--okc:#173627;--onokc:#c3f0d0;--scrim:rgba(0,0,0,.62);--e1:0 1px 3px rgba(0,0,0,.45);--e3:0 6px 16px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.4)}
-*{box-sizing:border-box}html{overflow-y:scroll}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{overflow-y:scroll}
 body{margin:0;background:var(--bg);color:var(--on);font:400 14px/1.45 var(--font)}
 button{font:inherit;color:inherit}
 .small{font-size:13px;color:var(--onv)}.err{color:var(--e);font-weight:600}.ok{color:var(--ok);font-weight:600}
@@ -110,7 +110,7 @@ button{font:inherit;color:inherit}
 .btn,.ib,.mvs button,.step button,.section-toggle,.profile-segment-button,#install-app,.back-to-input{position:relative;cursor:pointer;border:0}
 .btn::after,.ib::after,.mvs button::after,.step button::after,.section-toggle::after,.profile-segment-button::after,#install-app::after,.back-to-input::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
 .btn:hover::after,.ib:hover::after,.mvs button:hover:not(:disabled)::after,.step button:hover::after,.section-toggle:hover::after,.profile-segment-button:hover::after,#install-app:hover::after,.back-to-input:hover::after{opacity:.08}
-.btn:active::after,.ib:active::after,.step button:active::after{opacity:.14}
+button:active:not(:disabled){filter:brightness(.94)}
 /* pulsanti */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;background:var(--sc);color:var(--onsc);font:600 14px/1 var(--font);transition:border-radius .35s var(--sp),transform .2s}
 .btn:active{border-radius:14px;transform:scale(.98)}
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit}
 .btn.lg{height:48px;padding:0 24px 0 20px}.btn.xl{height:56px;padding:0 30px 0 24px;font:700 16px/1 var(--font)}
 .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
 /* intestazione */
-#hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:16px 0 18px;padding:10px 12px 10px 16px;background:var(--card);border-radius:28px;box-shadow:var(--e1)}
+#hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:16px 0 18px;padding:10px 12px 10px 16px;background:var(--card);border-radius:28px}
 .cs-brand{display:flex;align-items:center;gap:12px;font:700 18px var(--fd)}
 .cs-brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:16px 16px 16px 6px;background:var(--p);color:var(--onp);font:800 15px var(--font);transition:border-radius .5s var(--sp)}
 .cs-brand:hover .cs-brand-mark{border-radius:50%}
@@ -148,7 +148,8 @@ html[data-guide-open="false"] #guide-content,html[data-bridge-open="false"] #mob
 .guide-note{margin-top:10px;font-size:13px;color:var(--onv)}
 kbd{padding:1px 6px;border-radius:6px;background:var(--card);font:600 12px var(--font)}
 /* card */
-.panel{margin-bottom:18px;padding:24px;border-radius:28px;background:var(--card);box-shadow:var(--e1)}
+.panel{margin-bottom:18px;padding:24px;border-radius:28px;background:var(--card)}
+#list-card{box-shadow:var(--e1)}
 .panel h2,.modal h2{margin:0;font:700 24px/1.2 var(--fd);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
 .card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
 .card-title{display:flex;align-items:center;gap:16px;min-width:0}
@@ -312,12 +313,29 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
  .panel{padding:16px}.guide,#sgbox{padding:14px 16px 16px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01ms!important}}
+@media (hover:none),(pointer:coarse){
+ .btn:hover::after,.ib:hover::after,.mvs button:hover:not(:disabled)::after,.step button:hover::after,.section-toggle:hover::after,.profile-segment-button:hover::after,#install-app:hover::after,.back-to-input:hover::after{opacity:0}
+ .cs-brand:hover .cs-brand-mark{border-radius:16px 16px 16px 6px}
+ .section-toggle:hover{border-radius:14px}
+ .card-title:hover .title-badge{border-radius:20px}
+ .rw:hover:not(:focus-within){border-color:var(--olv)}
+ .tf:hover:not(:focus-within){background:var(--fld)}
+ .dd:hover{background:transparent;color:var(--onv)}
+ .step button:hover{border-radius:12px}
+ .ib:hover{border-radius:12px;color:var(--onv)}
+ .ib.del:hover,.ib.rep:hover{background:var(--fld);color:var(--onv)}
+ .sug div:hover:not(.on){background:transparent;color:inherit}
+ .reason-trigger:hover{background:transparent}
+ .reason-menu>.reason-option:hover:not(.on):not([aria-selected=true]){background:transparent;color:inherit}
+ .profile-option:hover{border-radius:28px}
+ #ft .admin-entry-link:hover{border-bottom-color:transparent}
+}
 @media print{html,body{background:#fff}#ui,#sgbox,#ft,.stats4u-footer-counter,.back-to-input,.preview-note{display:none!important}
  .preview-panel{display:block!important;width:auto;margin:0;padding:0;border-radius:0;background:none;box-shadow:none}#pv{padding:0}}
 
 </style>
 <script src="./qrcode-generator.js"></script>
-<style>#ft .admin-entry-link{margin-left:2px;color:inherit;font-weight:650;text-decoration:none;border-bottom:1px solid transparent;cursor:pointer}#ft .admin-entry-link:hover{border-bottom-color:currentColor}#ft .admin-entry-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}</style>
+<style>#ft .admin-entry-link{margin-left:2px;color:inherit;font-weight:650;text-decoration:none;border-bottom:1px solid transparent;cursor:pointer}@media (hover:hover) and (pointer:fine){#ft .admin-entry-link:hover{border-bottom-color:currentColor}}#ft .admin-entry-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}</style>
 <style id="cartellinosmart-profile-layout-overrides">
 .header-actions{display:flex;flex-direction:column;align-items:stretch;justify-self:end;justify-content:center;gap:8px;width:min(320px,100%)}
 .header-tools{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;max-width:100%}
@@ -418,11 +436,11 @@ html[data-profile-chooser=open] .profile-cancel{display:inline-flex}
   </div>
  </div>
  <section class="panel" id="mobile-bridge" aria-labelledby="mobile-bridge-title">
-   <div class="section-head bridge-heading"><h3 class="bridge-title" id="mobile-bridge-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>COLLEGAMENTO AL TELEFONO</h3><button type="button" class="section-toggle" id="bridge-toggle" aria-controls="mobile-bridge-content" aria-expanded="false" aria-label="Apri collegamento telefono" title="Apri collegamento telefono"></button></div>
+   <div class="section-head bridge-heading"><h3 class="bridge-title" id="mobile-bridge-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Collegamento al telefono</h3><button type="button" class="section-toggle" id="bridge-toggle" aria-controls="mobile-bridge-content" aria-expanded="false" aria-label="Apri collegamento telefono" title="Apri collegamento telefono"></button></div>
   <div id="mobile-bridge-content" class="bridge-content">
    <div class="bridge-intro">Apri una sessione temporanea per trasferire al PC le scansioni dei cartellini con QR PLUS.</div>
    <div class="bridge-actions"><button type="button" class="btn main" id="pc-sync-start">Apri sessione</button><button type="button" class="btn" id="pc-sync-close" disabled>Chiudi sessione</button></div>
-   <div id="pc-sync-status" class="bridge-status" role="status" aria-live="polite">Disponibile solo nel profilo PLUS, che stampa il QR sul cartellino. La stampa resta manuale.</div>
+   <div id="pc-sync-status" class="bridge-status" role="status" aria-live="polite"></div>
    <div id="pc-sync-invite" class="bridge-invite" hidden>
     <div id="pc-sync-qr" class="bridge-qr"></div>
     <div class="bridge-invite-copy"><strong>Abbina il telefono</strong><p>Scansiona il QR oppure inserisci sul telefono il codice temporaneo qui sotto.</p><div class="bridge-manual-code"><span>Codice manuale</span><strong id="pc-sync-code" aria-label="Codice manuale di abbinamento">—</strong><small id="pc-sync-code-expiry" role="timer">Valido per 3 minuti</small><button type="button" class="btn" id="pc-sync-code-renew">Genera nuovo codice</button></div></div>
@@ -684,7 +702,7 @@ function makePlusQrSvg(code,job,location){
 function label(r,scr){
  var code=r.code.toUpperCase(),d=r.found?r.d.toUpperCase():'',q=r.q.toUpperCase(),c=r.c.toUpperCase(),u=r.u.toUpperCase();
  var f=function(type,x){return scr?CELL_PT:sz(type,x)};
- var st=r.found?r.s:'';
+ var st=r.found?(PRINT_PROFILE==='maxi'&&r.forceE?'E':r.s):'';
  var h='<div class="lab"><div class="c fx cd"><i class="l">CODICE MATERIALE</i><span style="font-size:'+f('cd',code)+'pt">'+esc(code)+'</span></div>'+
  '<div class="c fx ds"><i class="l">DESCRIZIONE</i><span style="font-size:'+f('ds',d)+'pt">'+esc(d)+'</span></div>'+
  '<div class="c lg"><img src="'+LOGO+'"></div>'+
