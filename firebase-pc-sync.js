@@ -3,6 +3,7 @@ import { FIREBASE_CONFIG, loadFirebaseModules } from './firebase-config.js';
 const $ = (id) => document.getElementById(id);
 const APP_NAME = 'CartellinoSmartProProvaBridgePC';
 const MANUAL_CODE_TTL_MS = 3 * 60 * 1000;
+const PAIR_QR_TTL_MS = 3 * 60 * 1000;
 const SERVER_TIME_MARGIN_MS = 10 * 1000;
 const MANUAL_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const sessionStart = $('pc-sync-start');
@@ -13,6 +14,8 @@ const inviteQr = $('pc-sync-qr');
 const manualCodeLabel = $('pc-sync-code');
 const manualCodeExpiry = $('pc-sync-code-expiry');
 const manualCodeRenew = $('pc-sync-code-renew');
+const pairCodeExpiry = $('pc-sync-qr-expiry');
+const pairCodeRenew = $('pc-sync-qr-renew');
 let activeSession = null;
 let modulesPromise = null;
 let renewingCode = false;
@@ -107,11 +110,26 @@ function updateManualCodeCountdown() {
   manualCodeExpiry.textContent = `Scade tra ${minutes}:${seconds}`;
 }
 
+function updatePairCodeCountdown() {
+  if (!activeSession || !pairCodeExpiry || !pairCodeRenew) return;
+  const serverNow = Date.now() + (activeSession.serverTimeOffset || 0);
+  const secondsLeft = Math.max(0, Math.ceil((activeSession.pairCodeExpiresAt - serverNow) / 1000));
+  if (secondsLeft === 0) {
+    pairCodeExpiry.textContent = 'QR scaduto: rigenera il QR';
+  } else {
+    const minutes = Math.floor(secondsLeft / 60);
+    const seconds = String(secondsLeft % 60).padStart(2, '0');
+    pairCodeExpiry.textContent = `QR valido per ${minutes}:${seconds}`;
+  }
+  pairCodeRenew.disabled = renewingCode;
+}
+
 function showInvitation(url, state) {
   inviteQr.innerHTML = invitationSvg(url);
   manualCodeLabel.textContent = formatManualCode(state.manualCode);
   invitePanel.hidden = false;
   updateManualCodeCountdown();
+  updatePairCodeCountdown();
 }
 
 function invitationSvg(text) {
@@ -166,6 +184,15 @@ function importScan(snapshot, state) {
 async function acceptPairRequest(snapshot, state) {
   const uid = snapshot.key;
   if (!uid || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) return;
+  const request = snapshot.val();
+  const serverNow = Date.now() + (state.serverTimeOffset || 0);
+  const currentQr = request?.pairCode === state.pairCode && state.pairCodeExpiresAt > serverNow;
+  const currentManualCode = request?.pairCode === state.manualPairCode && state.manualCodeExpiresAt > serverNow;
+  if (!currentQr && !currentManualCode) {
+    await state.database.remove(snapshot.ref).catch(() => {});
+    setStatus('Richiesta di pairing scaduta o non più valida. Scansiona il QR attuale o usa il codice manuale attivo.', 'warning');
+    return;
+  }
   try {
     const memberRef = state.database.ref(state.db, `sessions/${state.id}/members/${uid}`);
     await state.database.set(memberRef, true);
@@ -196,7 +223,7 @@ async function openSession() {
     pairUrl.searchParams.set('secret', pairCode);
     const state = {
       id, user, db, database, rootRef, metaRef, pairCode, manualPairCode,
-      manualCodeExpiresAt: 0, serverTimeOffset: 0,
+      pairCodeExpiresAt: 0, manualCodeExpiresAt: 0, serverTimeOffset: 0,
       manualCode: '', manualCodeRef: null, imported: new Set(), importCount: 0,
       unsubscribeRequests: null, unsubscribeScans: null
     };
@@ -211,6 +238,10 @@ async function openSession() {
     });
     diagnosticStage = 'Lettura dell’ora server Firebase';
     const serverNow = await readServerTimestamp(state);
+    const pairCodeExpiresAt = serverNow + PAIR_QR_TTL_MS;
+    state.pairCodeExpiresAt = pairCodeExpiresAt;
+    diagnosticStage = 'Impostazione della scadenza del QR';
+    await database.update(metaRef, { pairCodeExpiresAt });
     const manualCodeExpiresAt = serverNow + MANUAL_CODE_TTL_MS - SERVER_TIME_MARGIN_MS;
     state.manualCodeExpiresAt = manualCodeExpiresAt;
     diagnosticStage = 'Impostazione della scadenza del codice manuale';
@@ -274,6 +305,7 @@ async function renewManualCode() {
   setStatus('Genero un nuovo codice temporaneo…');
   const previous = { code: state.manualCode, ref: state.manualCodeRef, secret: state.manualPairCode, expiresAt: state.manualCodeExpiresAt };
   const nextSecret = randomHex(24);
+  pairCodeRenew.disabled = true;
   try {
     const serverNow = await readServerTimestamp(state, true);
     const nextExpiresAt = serverNow + MANUAL_CODE_TTL_MS - SERVER_TIME_MARGIN_MS;
@@ -289,7 +321,7 @@ async function renewManualCode() {
     manualCodeLabel.textContent = formatManualCode(next.code);
     updateManualCodeCountdown();
     if (previous.ref) await databaseCancelAndRemove(state, previous.ref);
-    setStatus('Nuovo codice attivo per meno di 3 minuti. Il QR continua a funzionare fino alla chiusura della sessione.', 'success');
+    setStatus('Nuovo codice manuale attivo per meno di 3 minuti. Il QR ha una scadenza separata.', 'success');
   } catch (_) {
     await state.database.update(state.metaRef, {
       manualPairCode: previous.secret,
@@ -299,6 +331,41 @@ async function renewManualCode() {
   } finally {
     renewingCode = false;
     manualCodeRenew.disabled = false;
+    updatePairCodeCountdown();
+    if (activeSession === state) sessionClose.disabled = false;
+  }
+}
+
+async function renewPairCode() {
+  const state = activeSession;
+  if (!state || renewingCode) return;
+  renewingCode = true;
+  pairCodeRenew.disabled = true;
+  manualCodeRenew.disabled = true;
+  sessionClose.disabled = true;
+  setStatus('Genero un nuovo QR temporaneo…');
+  const nextSecret = randomHex(24);
+  try {
+    const serverNow = await readServerTimestamp(state, true);
+    const nextExpiresAt = serverNow + PAIR_QR_TTL_MS;
+    await state.database.update(state.metaRef, {
+      pairCode: nextSecret,
+      pairCodeExpiresAt: nextExpiresAt
+    });
+    state.pairCode = nextSecret;
+    state.pairCodeExpiresAt = nextExpiresAt;
+    const pairUrl = new URL('./scanner.html', window.location.href);
+    pairUrl.searchParams.set('room', state.id);
+    pairUrl.searchParams.set('secret', nextSecret);
+    inviteQr.innerHTML = invitationSvg(pairUrl.href);
+    updatePairCodeCountdown();
+    setStatus('Nuovo QR valido per meno di 3 minuti. I telefoni già abbinati restano collegati.', 'success');
+  } catch (_) {
+    setStatus('Non riesco a rigenerare il QR. I telefoni già abbinati restano collegati; riprova tra poco.', 'error');
+  } finally {
+    renewingCode = false;
+    manualCodeRenew.disabled = false;
+    updatePairCodeCountdown();
     if (activeSession === state) sessionClose.disabled = false;
   }
 }
@@ -318,6 +385,7 @@ async function closeSession() {
     invitePanel.hidden = true;
     inviteQr.replaceChildren();
     manualCodeLabel.textContent = '—';
+    pairCodeExpiry.textContent = 'QR valido per 3 minuti';
     sessionClose.disabled = true;
     sessionStart.disabled = false;
     setStatus('Sessione chiusa. Le scansioni rimaste nel database sono state eliminate.', 'success');
@@ -330,4 +398,5 @@ async function closeSession() {
 sessionStart.addEventListener('click', openSession);
 sessionClose.addEventListener('click', closeSession);
 manualCodeRenew.addEventListener('click', renewManualCode);
-setInterval(updateManualCodeCountdown, 1000);
+pairCodeRenew.addEventListener('click', renewPairCode);
+setInterval(() => { updateManualCodeCountdown(); updatePairCodeCountdown(); }, 1000);

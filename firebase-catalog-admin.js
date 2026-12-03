@@ -4,6 +4,7 @@ import { FIREBASE_CONFIG, loadFirebaseModules } from './firebase-config.js';
 export const ADMIN_EMAIL = 'f.bisbiglia@ferlog.it';
 const APP_NAME = 'CartellinoSmartProCatalogAdmin';
 const CATALOG_PATHS = Object.freeze({ materials: 'catalogs/materials', jobs: 'catalogs/jobs' });
+const BACKUP_LIMIT = 10;
 let contextPromise;
 
 async function context() {
@@ -88,6 +89,39 @@ export async function readCatalog(kind) {
   return snapshot.val();
 }
 
+export async function pruneCatalogBackups(kind, token, fetcher = fetch) {
+  if (!Object.prototype.hasOwnProperty.call(CATALOG_PATHS, kind)) throw new Error('Tipo di catalogo non valido.');
+  const baseUrl = `${FIREBASE_CONFIG.databaseURL.replace(/\/+$/, '')}/catalogBackups/${kind}`;
+  const authQuery = `auth=${encodeURIComponent(token)}`;
+  const listResponse = await fetcher(`${baseUrl}.json?shallow=true&${authQuery}`);
+  if (!listResponse.ok) throw new Error(`Lettura elenco backup HTTP ${listResponse.status}`);
+  const keys = Object.keys((await listResponse.json()) || {});
+  if (keys.length <= BACKUP_LIMIT) return { removed: 0, remaining: keys.length };
+
+  const entries = [];
+  for (let offset = 0; offset < keys.length; offset += 8) {
+    const batch = await Promise.all(keys.slice(offset, offset + 8).map(async (key) => {
+      const response = await fetcher(`${baseUrl}/${encodeURIComponent(key)}/replacedAt.json?${authQuery}`);
+      if (!response.ok) throw new Error(`Lettura timestamp backup HTTP ${response.status}`);
+      const replacedAt = await response.json();
+      if (!Number.isFinite(replacedAt)) throw new Error('Timestamp backup non valido');
+      return { key, replacedAt };
+    }));
+    entries.push(...batch);
+  }
+
+  entries.sort((a, b) => a.replacedAt - b.replacedAt || a.key.localeCompare(b.key));
+  const expired = entries.slice(0, entries.length - BACKUP_LIMIT);
+  const patch = Object.fromEntries(expired.map(({ key }) => [key, null]));
+  const deleteResponse = await fetcher(`${baseUrl}.json?${authQuery}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch)
+  });
+  if (!deleteResponse.ok) throw new Error(`Rimozione backup HTTP ${deleteResponse.status}`);
+  return { removed: expired.length, remaining: BACKUP_LIMIT };
+}
+
 export async function publishCatalog(kind, rows) {
   const path = CATALOG_PATHS[kind];
   if (!path) throw new Error('Tipo di catalogo non valido.');
@@ -154,5 +188,13 @@ export async function publishCatalog(kind, rows) {
       rows
     });
   }
-  return { count: rows.length, backedUp: current.exists(), bytes: payloadBytes, transport: useRest ? 'REST' : 'SDK' };
+  let backupRetention = { limit: BACKUP_LIMIT, removed: 0, remaining: null, warning: false };
+  try {
+    const token = await authSdk.getIdToken(user);
+    backupRetention = { limit: BACKUP_LIMIT, ...(await pruneCatalogBackups(kind, token)), warning: false };
+  } catch (error) {
+    console.warn('[CartellinoSmartPro] Catalogo pubblicato; pulizia dei backup non riuscita.', error);
+    backupRetention = { limit: BACKUP_LIMIT, removed: 0, remaining: null, warning: true };
+  }
+  return { count: rows.length, backedUp: current.exists(), bytes: payloadBytes, transport: useRest ? 'REST' : 'SDK', backupRetention };
 }

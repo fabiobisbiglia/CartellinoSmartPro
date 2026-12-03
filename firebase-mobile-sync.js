@@ -79,9 +79,7 @@ async function lookupManualCode(value) {
   if (!invitation || !/^[a-f0-9]{32}$/.test(invitation.room || '') || !/^[a-f0-9]{48}$/.test(invitation.secret || '')) {
     throw new Error('Codice non valido o scaduto. Controlla quello mostrato sul PC oppure rigeneralo.');
   }
-  if (!Number.isFinite(invitation.expiresAt) || invitation.expiresAt <= Date.now()) {
-    throw new Error('Il codice è scaduto. Generane uno nuovo dal PC e riprova.');
-  }
+  if (!Number.isFinite(invitation.expiresAt)) throw new Error('Il codice non contiene una scadenza valida. Generane uno nuovo dal PC e riprova.');
   return { room: invitation.room, secret: invitation.secret };
 }
 

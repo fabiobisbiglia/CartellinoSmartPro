@@ -97,6 +97,7 @@ tbody td:last-child{padding-right:8px}
 #admin-workspace[hidden],#admin-login-form[hidden],#admin-signed-in[hidden]{display:none!important}
 #admin-auth-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#admin-auth-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
 #publish-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#publish-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+#publish-status[data-kind="warning"]{background:var(--sc);color:var(--onsc)}
 @media(max-width:640px){.auth-fields{grid-template-columns:1fr}}
 </style>
 </head>
@@ -174,7 +175,7 @@ async function loadCurrent(){try{var data=await readCatalog('jobs');if(!data||!A
 async function loadLegacy(){try{await import('./commesse.js?migrazione='+Date.now());if(!Array.isArray(window.COMMESSE))throw new Error('Il file commesse.js pubblicato non contiene un elenco riconoscibile.');showJobs(window.COMMESSE,'commesse.js pubblicato');}catch(error){publishStatus.textContent='Non riesco a leggere le commesse pubblicate: '+(error.message||'errore di caricamento');publishStatus.dataset.kind='error'}}
 document.getElementById('load-current').onclick=loadCurrent;
 document.getElementById('load-legacy').onclick=loadLegacy;
-publish.onclick=async function(){var items=get(),seen=Object.create(null),unique=[];items.forEach(function(x){if(!seen[x.c]){seen[x.c]=true;unique.push(x)}});if(!adminActive||!unique.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';try{var result=await publishCatalog('jobs',unique);publishStatus.textContent='Pubblicate '+result.count+' commesse.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success'}catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita.';publishStatus.dataset.kind='error'}finally{updatePublishState()}};
+ publish.onclick=async function(){var items=get(),seen=Object.create(null),unique=[];items.forEach(function(x){if(!seen[x.c]){seen[x.c]=true;unique.push(x)}});if(!adminActive||!unique.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';try{var result=await publishCatalog('jobs',unique),retention=result.backupRetention;publishStatus.textContent='Pubblicate '+result.count+' commesse.'+(result.backedUp?' La versione precedente è stata archiviata.':'')+(retention&&retention.warning?' La pubblicazione è riuscita, ma la pulizia dei backup non è riuscita; riprova al prossimo aggiornamento.':' Backup conservati: '+(retention?retention.remaining:0)+' su massimo 10.');publishStatus.dataset.kind=retention&&retention.warning?'warning':'success'}catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita.';publishStatus.dataset.kind='error'}finally{updatePublishState()}};
 initCatalogAdminUi(function(user){adminActive=!!user;document.getElementById('admin-workspace').hidden=!user;updatePublishState();if(user)loadCurrent().then(function(){if(!get().length)loadLegacy()})}).catch(function(error){var s=document.getElementById('admin-auth-status');s.textContent=error.message||'Firebase Authentication non disponibile.';s.dataset.kind='error'});
 </script>
 <script>

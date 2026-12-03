@@ -45,7 +45,7 @@
         ".write": "auth != null && data.child('meta').child('ownerUid').val() === auth.uid && !newData.exists()",
         "meta": {
           ".read": "auth != null && data.child('ownerUid').val() === auth.uid",
-          ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid && newData.child('pairCode').val() === data.child('pairCode').val() && newData.child('createdAt').val() === data.child('createdAt').val()))",
+          ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid && newData.child('createdAt').val() === data.child('createdAt').val() && (((!data.child('pairCodeExpiresAt').exists() && newData.child('pairCode').val() === data.child('pairCode').val() && newData.child('pairCodeExpiresAt').val() > now && newData.child('pairCodeExpiresAt').val() <= now + 180000) || (data.child('pairCodeExpiresAt').exists() && newData.child('pairCode').val() === data.child('pairCode').val() && newData.child('pairCodeExpiresAt').val() === data.child('pairCodeExpiresAt').val()) || (newData.child('pairCode').val() !== data.child('pairCode').val() && newData.child('pairCodeExpiresAt').val() > now && newData.child('pairCodeExpiresAt').val() <= now + 180000)) && ((!data.child('manualPairCode').exists() && !newData.child('manualPairCode').exists()) || (data.child('manualPairCode').exists() && newData.child('manualPairCode').val() === data.child('manualPairCode').val() && newData.child('manualCodeExpiresAt').val() === data.child('manualCodeExpiresAt').val()) || (newData.child('manualPairCode').val() !== data.child('manualPairCode').val() && newData.child('manualCodeExpiresAt').val() > now && newData.child('manualCodeExpiresAt').val() <= now + 180000)))))",
           ".validate": "newData.hasChildren(['ownerUid', 'pairCode', 'createdAt'])",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === auth.uid"
@@ -53,11 +53,14 @@
           "pairCode": {
             ".validate": "newData.isString() && newData.val().length === 48"
           },
+          "pairCodeExpiresAt": {
+            ".validate": "newData.isNumber()"
+          },
           "manualPairCode": {
             ".validate": "newData.isString() && newData.val().length === 48"
           },
           "manualCodeExpiresAt": {
-            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 180000"
+            ".validate": "newData.isNumber()"
           },
           "createdAt": {
             ".validate": "newData.isNumber()"
@@ -74,19 +77,46 @@
           ".read": "auth != null && (auth.uid === root.child('sessions').child($sessionId).child('meta').child('ownerUid').val() || root.child('sessions').child($sessionId).child('members').child(auth.uid).val() === true)",
           "$scanId": {
             ".write": "auth != null && (auth.uid === root.child('sessions').child($sessionId).child('meta').child('ownerUid').val() || (root.child('sessions').child($sessionId).child('members').child(auth.uid).val() === true && !data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid))",
-            ".validate": "newData.hasChildren(['id', 'material', 'job', 'location', 'payload', 'createdAt', 'senderUid']) && newData.child('id').val() === $scanId && newData.child('material').isString() && newData.child('material').val().length > 0 && newData.child('material').val().length <= 100 && newData.child('job').isString() && newData.child('job').val().length <= 100 && newData.child('location').isString() && newData.child('location').val().length <= 100 && newData.child('payload').isString() && newData.child('payload').val().length <= 512 && newData.child('createdAt').isNumber() && newData.child('senderUid').isString() && newData.child('senderUid').val() === auth.uid"
+            ".validate": "newData.hasChildren(['id', 'material', 'job', 'location', 'payload', 'createdAt', 'senderUid']) && newData.child('id').val() === $scanId && newData.child('material').isString() && newData.child('material').val().length > 0 && newData.child('material').val().length <= 100 && newData.child('job').isString() && newData.child('job').val().length <= 100 && newData.child('location').isString() && newData.child('location').val().length <= 100 && newData.child('payload').isString() && newData.child('payload').val().length <= 512 && newData.child('createdAt').isNumber() && newData.child('senderUid').isString() && newData.child('senderUid').val() === auth.uid",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $scanId"
+            },
+            "material": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "job": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "location": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "payload": {
+              ".validate": "newData.isString() && newData.val().length <= 512"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "senderUid": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "requests": {
           ".read": "auth != null && auth.uid === root.child('sessions').child($sessionId).child('meta').child('ownerUid').val()",
           "$uid": {
-            ".write": "auth != null && ((auth.uid === root.child('sessions').child($sessionId).child('meta').child('ownerUid').val() && !newData.exists()) || (auth.uid === $uid && (!newData.exists() || (!data.exists() && (newData.child('pairCode').val() === root.child('sessions').child($sessionId).child('meta').child('pairCode').val() || (newData.child('pairCode').val() === root.child('sessions').child($sessionId).child('meta').child('manualPairCode').val() && root.child('sessions').child($sessionId).child('meta').child('manualCodeExpiresAt').val() > now))))))",
+            ".write": "auth != null && ((auth.uid === root.child('sessions').child($sessionId).child('meta').child('ownerUid').val() && !newData.exists()) || (auth.uid === $uid && (!newData.exists() || (!data.exists() && ((newData.child('pairCode').val() === root.child('sessions').child($sessionId).child('meta').child('pairCode').val() && root.child('sessions').child($sessionId).child('meta').child('pairCodeExpiresAt').val() > now) || (newData.child('pairCode').val() === root.child('sessions').child($sessionId).child('meta').child('manualPairCode').val() && root.child('sessions').child($sessionId).child('meta').child('manualCodeExpiresAt').val() > now))))))",
             ".validate": "newData.hasChildren(['pairCode', 'createdAt'])",
             "pairCode": {
               ".validate": "newData.isString() && newData.val().length === 48"
             },
             "createdAt": {
               ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         }

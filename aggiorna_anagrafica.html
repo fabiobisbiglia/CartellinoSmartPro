@@ -93,6 +93,7 @@ tbody td:last-child{padding-right:8px}
 #admin-workspace[hidden],#admin-login-form[hidden],#admin-signed-in[hidden]{display:none!important}
 #admin-auth-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#admin-auth-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
 #publish-status[data-kind="success"]{background:var(--good-bg);color:var(--good)}#publish-status[data-kind="error"]{background:var(--bad-bg);color:var(--bad)}
+#publish-status[data-kind="warning"]{background:var(--sc);color:var(--onsc)}
 @media(max-width:640px){.auth-fields{grid-template-columns:1fr}}
 </style>
 </head>
@@ -120,7 +121,7 @@ tbody td:last-child{padding-right:8px}
 <div class="step-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 id="anagrafica-step-1">Seleziona o importa i dati</h2><p>Usa LISTA_MATERIALI_STOCK.xlsx oppure un CSV con codice, descrizione e stock nelle colonne A, B e C. Puoi anche caricare l’anagrafica attualmente pubblicata.</p></div></div>
 <label class="file-label" for="f">File Excel o CSV</label>
 <input type="file" id="f" accept=".xlsx,.csv" aria-describedby="file-help">
-<p id="file-help" class="small">Per Excel viene letto il foglio LISTA_MATERIALI_STOCK; se non è presente, viene usato il primo foglio.</p>
+<p id="file-help" class="small">Per Excel viene letto il foglio LISTA_MATERIALI_STOCK; se non è presente, viene usato il primo foglio. Limite: 20 MB e 150.000 righe.</p>
 <div id="o" class="status" role="status" aria-live="polite">In attesa del file…</div>
 </section>
 <section class="card" aria-labelledby="anagrafica-step-2">
@@ -136,64 +137,87 @@ import { initCatalogAdminUi } from "./firebase-catalog-admin-ui.js";
 import { publishCatalog, readCatalog } from "./firebase-catalog-admin.js";
 String.prototype.trim=function(){return this.replace(/^[\s\u00A0\u200B-\u200F\u2060\uFEFF]+|[\s\u00A0\u200B-\u200F\u2060\uFEFF]+$/g,'')};
 var rows=[],o=document.getElementById('o'),publish=document.getElementById('publish'),publishStatus=document.getElementById('publish-status'),adminActive=false;
+var MAX_IMPORT_BYTES=20*1024*1024,MAX_XLSX_ENTRIES=1024,MAX_XLSX_EXPANDED=48*1024*1024,MAX_XLSX_ENTRY=32*1024*1024,MAX_IMPORT_ROWS=150000;
 function updatePublishState(){publish.disabled=!adminActive||!rows.length}
 function u16(b,i){return b[i]|b[i+1]<<8}function u32(b,i){return(b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]*16777216)>>>0}
 async function unzip(buf){
- var b=new Uint8Array(buf),e=b.length-22;
- while(e>=0&&u32(b,e)!==0x06054b50)e--;
- if(e<0)throw new Error('file non valido');
- var n=u16(b,e+10),p=u32(b,e+16),files={},dec=new TextDecoder();
+ if(!buf||buf.byteLength>MAX_IMPORT_BYTES)throw new Error('Il file supera il limite di 20 MB.');
+ var b=new Uint8Array(buf),min=Math.max(0,b.length-22-65535),e=b.length-22;
+ while(e>=min&&u32(b,e)!==0x06054b50)e--;
+ if(e<min||e+22>b.length)throw new Error('File XLSX non valido.');
+ var disk=u16(b,e+4),cdDisk=u16(b,e+6),diskEntries=u16(b,e+8),n=u16(b,e+10),cdSize=u32(b,e+12),p=u32(b,e+16),commentLen=u16(b,e+20);
+ if(e+22+commentLen>b.length||disk||cdDisk||diskEntries!==n||n===0xffff||cdSize===0xffffffff||p===0xffffffff||n>MAX_XLSX_ENTRIES||p+cdSize>e)throw new Error('Struttura XLSX non valida o non supportata.');
+ var cdStart=p,cdEnd=p+cdSize,files=Object.create(null),dec=new TextDecoder(),expanded=0;
  for(var i=0;i<n;i++){
-  var m=u16(b,p+10),cs=u32(b,p+20),nl=u16(b,p+28),el=u16(b,p+30),cl=u16(b,p+32),lo=u32(b,p+42);
+  if(p+46>cdEnd||u32(b,p)!==0x02014b50)throw new Error('Indice XLSX non valido.');
+  var flags=u16(b,p+8),m=u16(b,p+10),cs=u32(b,p+20),us=u32(b,p+24),nl=u16(b,p+28),el=u16(b,p+30),cl=u16(b,p+32),lo=u32(b,p+42),next=p+46+nl+el+cl;
+  if(!nl||next>cdEnd||(flags&1)||(m!==0&&m!==8)||cs===0xffffffff||us===0xffffffff||lo===0xffffffff||us>MAX_XLSX_ENTRY||expanded+us>MAX_XLSX_EXPANDED)throw new Error('File XLSX non valido, cifrato o troppo grande dopo la decompressione.');
   var name=dec.decode(b.subarray(p+46,p+46+nl));
-  files[name]={m:m,cs:cs,lo:lo};p+=46+nl+el+cl;
+  if(Object.prototype.hasOwnProperty.call(files,name))throw new Error('Archivio XLSX non valido: voce duplicata.');
+  files[name]={m:m,cs:cs,us:us,lo:lo};expanded+=us;p=next;
  }
+ if(p>cdEnd)throw new Error('Indice XLSX non valido.');
  async function get(name){
   var f=files[name];if(!f)return null;
-  var s=f.lo+30+u16(b,f.lo+26)+u16(b,f.lo+28),data=b.subarray(s,s+f.cs);
-  if(f.m===0)return dec.decode(data);
-  var st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return dec.decode(await new Response(st).arrayBuffer());
+  if(f.lo+30>cdStart||u32(b,f.lo)!==0x04034b50)throw new Error('Voce XLSX non valida.');
+  var localFlags=u16(b,f.lo+6),localMethod=u16(b,f.lo+8),start=f.lo+30+u16(b,f.lo+26)+u16(b,f.lo+28),end=start+f.cs;
+  if((localFlags&1)||localMethod!==f.m||end>cdStart)throw new Error('Voce XLSX non valida o cifrata.');
+  var data=b.subarray(start,end);
+  if(f.m===0){if(data.length!==f.us)throw new Error('Dimensione XLSX non coerente.');return dec.decode(data)}
+  if(typeof DecompressionStream!=='function')throw new Error('Questo browser non supporta la lettura XLSX.');
+  var reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),chunks=[],size=0;
+  while(true){var part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>f.us||size>MAX_XLSX_ENTRY){try{await reader.cancel()}catch(ignore){}throw new Error('Il contenuto decompresso supera i limiti consentiti.')}chunks.push(part.value)}
+  if(size!==f.us)throw new Error('Dimensione XLSX non coerente.');
+  var out=new Uint8Array(size),offset=0;for(var j=0;j<chunks.length;j++){out.set(chunks[j],offset);offset+=chunks[j].length}
+  return dec.decode(out);
  }
  return get;
 }
-function xml(t){return new DOMParser().parseFromString(t,'application/xml')}
+function xml(t){var d=new DOMParser().parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('Un documento XML nel file XLSX non è valido.');return d}
 async function readXlsx(buf){
- var get=await unzip(buf);
- var wb=xml(await get('xl/workbook.xml')),rel=xml(await get('xl/_rels/workbook.xml.rels'));
- var sheets=Array.prototype.map.call(wb.getElementsByTagName('sheet'),function(s){return{n:s.getAttribute('name'),id:s.getAttribute('r:id')}});
- var sh=sheets.filter(function(s){return s.n==='LISTA_MATERIALI_STOCK'})[0]||sheets[0];
- var target='';Array.prototype.forEach.call(rel.getElementsByTagName('Relationship'),function(r){if(r.getAttribute('Id')===sh.id)target=r.getAttribute('Target')});
- var path=target.charAt(0)==='/'?target.slice(1):'xl/'+target;
- var ss=[],sst=await get('xl/sharedStrings.xml');
- if(sst)Array.prototype.forEach.call(xml(sst).getElementsByTagName('si'),function(si){
-  var t='';Array.prototype.forEach.call(si.getElementsByTagName('t'),function(x){if(x.parentNode.nodeName!=='rPh')t+=x.textContent});ss.push(t)});
- var cells=xml(await get(path)).getElementsByTagName('c'),map={},out=[];
- for(var i=0;i<cells.length;i++){
-  var c=cells[i],r=c.getAttribute('r'),m=/^([A-C])(\d+)$/.exec(r);if(!m)continue;
-  var t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],val='';
-  if(t==='inlineStr')val=c.textContent;else if(v){val=v.textContent;if(t==='s')val=ss[+val]||''}
-  var rn=+m[2];(map[rn]=map[rn]||['','',''])['ABC'.indexOf(m[1])]=val;
- }
- Object.keys(map).map(Number).sort(function(a,b){return a-b}).forEach(function(k){out.push(map[k])});
- return{rows:out,sheet:sh.n};
+	var get=await unzip(buf);
+	var wb=xml(await get('xl/workbook.xml')),rel=xml(await get('xl/_rels/workbook.xml.rels'));
+	var sheets=Array.prototype.map.call(wb.getElementsByTagName('sheet'),function(s){return{n:s.getAttribute('name'),id:s.getAttribute('r:id')}});
+	var sh=sheets.filter(function(s){return s.n==='LISTA_MATERIALI_STOCK'})[0]||sheets[0];
+	if(!sh||!sh.id)throw new Error('Il file XLSX non contiene fogli validi.');
+	var target='',external=false;Array.prototype.forEach.call(rel.getElementsByTagName('Relationship'),function(r){if(r.getAttribute('Id')===sh.id){target=r.getAttribute('Target');external=r.getAttribute('TargetMode')==='External'}});
+	if(!target||external||target.indexOf('..')!==-1||target.indexOf('\\')!==-1)throw new Error('Riferimento al foglio XLSX non valido.');
+	var path=target.charAt(0)==='/'?target.slice(1):'xl/'+target;
+	if(path.indexOf('xl/')!==0)throw new Error('Percorso foglio XLSX non valido.');
+	var ss=[],sst=await get('xl/sharedStrings.xml');
+	if(sst)Array.prototype.forEach.call(xml(sst).getElementsByTagName('si'),function(si){
+	 var t='';Array.prototype.forEach.call(si.getElementsByTagName('t'),function(x){if(x.parentNode.nodeName!=='rPh')t+=x.textContent});ss.push(t)});
+	var sheetText=await get(path);if(!sheetText)throw new Error('Il foglio selezionato non è presente nel file XLSX.');
+	var cells=xml(sheetText).getElementsByTagName('c'),map={},out=[];
+	for(var i=0;i<cells.length;i++){
+	 var c=cells[i],r=c.getAttribute('r'),m=/^([A-C])(\d+)$/.exec(r);if(!m)continue;
+	 var t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],val='';
+	 if(t==='inlineStr')val=c.textContent;else if(v){val=v.textContent;if(t==='s')val=ss[+val]||''}
+	 var rn=+m[2];if(rn>MAX_IMPORT_ROWS)throw new Error('Il foglio supera il limite di 150.000 righe.');(map[rn]=map[rn]||['','',''])['ABC'.indexOf(m[1])]=val;
+	}
+	Object.keys(map).map(Number).sort(function(a,b){return a-b}).forEach(function(k){out.push(map[k])});
+	return{rows:out,sheet:sh.n};
 }
 function csv(t){var sep=(t.split(';').length>t.split(',').length)?';':',';return t.split(/\r?\n/).map(function(l){var a=[],c='',q=false;for(var i=0;i<l.length;i++){var ch=l[i];if(ch=='"')q=!q;else if(ch==sep&&!q){a.push(c);c=''}else c+=ch}a.push(c);return a})}
+function showImportError(x){rows=[];updatePublishState();o.classList.add('err');var message=x&&typeof x.message==='string'?x.message:'errore non specificato';o.textContent='Impossibile leggere il file ('+message+'). Salvalo come CSV e riprova.'}
 function done(r,n){
- var normalized=r.map(function(x){return[String(x[0]==null?'':x[0]).trim(),String(x[1]==null?'':x[1]).trim(),String(x[2]==null?'':x[2]).trim().toUpperCase()]}).filter(function(x){return x[0]&&x[0]!=='0'});
+ if(!Array.isArray(r)||r.length>MAX_IMPORT_ROWS)throw new Error('Il file supera il limite di 150.000 righe.');
+	var normalized=r.map(function(x){return[String(x[0]==null?'':x[0]).trim(),String(x[1]==null?'':x[1]).trim(),String(x[2]==null?'':x[2]).trim().toUpperCase()]}).filter(function(x){return x[0]&&x[0]!=='0'});
  if(normalized[0]&&/codice|material/i.test(normalized[0][0]))normalized.shift();
  var seen=Object.create(null),duplicates=0;rows=[];normalized.forEach(function(x){var k=x[0].toUpperCase();if(seen[k]){duplicates++;return}seen[k]=true;rows.push(x)});
  o.textContent=rows.length?'Letti '+rows.length+' materiali da '+n+'. Esempio: '+rows.slice(0,2).map(function(x){return x.join(' / ')}).join(' | ')+(duplicates?' · rimossi '+duplicates+' codici duplicati (mantenuta la prima riga)':''):'Nessun materiale trovato nel file.';
  updatePublishState();
 }
 document.getElementById('f').onchange=function(e){
- var f=e.target.files[0];if(!f)return;var rd=new FileReader();o.textContent='Lettura in corso...';
- if(/\.csv$/i.test(f.name)){rd.onload=function(){done(csv(rd.result),f.name)};rd.readAsText(f)}
- else{rd.onload=function(){readXlsx(rd.result).then(function(r){done(r.rows,f.name+' (foglio '+r.sheet+')')}).catch(function(x){o.innerHTML='<span class="err">Impossibile leggere il file ('+x.message+'). Salvalo come CSV e riprova.</span>'})};rd.readAsArrayBuffer(f)}
-};
+	var f=e.target.files[0];if(!f)return;rows=[];updatePublishState();o.classList.remove('err');
+	if(f.size>MAX_IMPORT_BYTES){o.classList.add('err');o.textContent='Il file supera il limite di 20 MB.';e.target.value='';return}
+		var rd=new FileReader();o.textContent='Lettura in corso...';rd.onerror=function(){showImportError(new Error('Il browser non è riuscito a leggere il file.'))};
+		if(/\.csv$/i.test(f.name)){rd.onload=function(){try{done(csv(rd.result),f.name)}catch(x){showImportError(x)}};rd.readAsText(f)}
+		else{rd.onload=function(){readXlsx(rd.result).then(function(r){done(r.rows,f.name+' (foglio '+r.sheet+')')}).catch(showImportError)};rd.readAsArrayBuffer(f)}
+	};
 publish.onclick=async function(){
  if(!adminActive||!rows.length)return;publish.disabled=true;publishStatus.textContent='Pubblicazione in corso…';publishStatus.dataset.kind='';
- try{var result=await publishCatalog('materials',rows);publishStatus.textContent='Pubblicata l’anagrafica: '+result.count+' materiali · '+(result.bytes/1048576).toFixed(2)+' MB via '+result.transport+'.'+(result.backedUp?' La versione precedente è stata archiviata.':'');publishStatus.dataset.kind='success';}
+ try{var result=await publishCatalog('materials',rows),retention=result.backupRetention;publishStatus.textContent='Pubblicata l’anagrafica: '+result.count+' materiali · '+(result.bytes/1048576).toFixed(2)+' MB via '+result.transport+'.'+(result.backedUp?' La versione precedente è stata archiviata.':'')+(retention&&retention.warning?' La pubblicazione è riuscita, ma la pulizia dei backup non è riuscita; riprova al prossimo aggiornamento.':' Backup conservati: '+(retention?retention.remaining:0)+' su massimo 10.');publishStatus.dataset.kind=retention&&retention.warning?'warning':'success';}
  catch(error){publishStatus.textContent=error.message||'Pubblicazione non riuscita. I dati caricati non sono stati confermati.';publishStatus.dataset.kind='error';}
  finally{updatePublishState()}
 };

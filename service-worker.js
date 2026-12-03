@@ -1,7 +1,7 @@
-/* CartellinoSmart Pro 3.4.3 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
+/* CartellinoSmart Pro 3.4.5 — cache offline dell'applicazione. Incrementare il nome cache a ogni release. */
 'use strict';
 
-const CACHE_NAME = 'cartellinosmartpro-3.4.3-global-admin-plus';
+const CACHE_NAME = 'cartellinosmartpro-3.4.5-global-admin-plus';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const APP_SHELL = [
   './scanner.css',
   './scanner.js',
   './jsQR.js',
+  './xlsx-import-worker.js',
   './xlsx.full.min.js',
   './manifest.webmanifest',
   './pwa-install.css',
